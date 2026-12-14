@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<object id="gsJ798NNP9MF" classes="parameter" acceptedChildren=":Proteus-none" acceptedParents="system-operation">
+  <properties>
+    <stringProperty name=":Proteus-name" category="general"><![CDATA[numColegiado]]></stringProperty>
+    <stringProperty name="type" category="general"><![CDATA[Texto [0..1]]]></stringProperty>
+    <markdownProperty name="description" category="detail"><![CDATA[profesional de la franja]]></markdownProperty>
+    <markdownProperty name="comments" category="comments"><![CDATA[]]></markdownProperty>
+  </properties>
+  <children/>
+</object>

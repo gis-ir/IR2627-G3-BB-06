@@ -1,0 +1,41 @@
+@startuml
+!include estilo.iuml
+actor "Recepcionista" as A
+participant ":IntranetClinica" as UI
+participant ":ControladorCitasYAgenda" as C
+database ":RepositorioDatos" as R
+participant ":ServicioNotificaciones\nYSeguridad" as N
+A -> UI : abre la bandeja de solicitudes web
+UI -> C : consultarSolicitudesPendientes()
+C -> R : citas WEB en PENDIENTE
+R --> C : citas
+C --> UI : citas
+UI --> A : paciente, servicio, franja solicitada y motivo
+A -> UI : selecciona una solicitud
+alt confirmar
+  opt cambiar la franja solicitada
+    UI -> C : consultarFranjasDisponibles(servicio, desde, hasta, WEB)
+    C --> UI : franjas compatibles
+    A -> UI : elige otra franja
+  end
+  A -> UI : elige medio, observaciones y «Confirmar»
+  UI -> C : acordarYConfirmarCita(codigoCita, franja, medio, observaciones)
+  activate C
+  C -> C : comprueba PENDIENTE y compatibilidad\n[REGN-006, REGN-010]
+  C -> R : Cita CONFIRMADA, franja OCUPADA\n(libera la anterior si ha cambiado)
+  C -> R : CambioEstadoCita(PENDIENTE → CONFIRMADA) [REGN-011]
+  C -> N : enviarNotificacion(cita, CONFIRMACION, medio)
+  C --> UI : cita confirmada
+  deactivate C
+else rechazar
+  A -> UI : indica el motivo
+  UI -> C : rechazarSolicitud(codigoCita, motivo, medio)
+  activate C
+  C -> R : Cita CANCELADA, franja DISPONIBLE [RQF-003]
+  C -> R : CambioEstadoCita(PENDIENTE → CANCELADA)
+  C -> N : enviarNotificacion(cita, CANCELACION, medio)
+  C --> UI : cita cancelada
+  deactivate C
+end
+UI --> A : actualiza la bandeja y la agenda general
+@enduml

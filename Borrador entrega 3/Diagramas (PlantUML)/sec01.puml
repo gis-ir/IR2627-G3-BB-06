@@ -1,0 +1,43 @@
+@startuml
+!include estilo.iuml
+actor "Paciente" as P
+participant ":PortalWebPublico" as UI
+participant ":ControladorCitasYAgenda" as C
+participant ":ControladorClinico" as K
+database ":RepositorioDatos" as R
+P -> UI : elige servicio
+UI -> C : consultarFranjasDisponibles(servicio, desde, hasta, WEB)
+C -> R : buscar franjas DISPONIBLE compatibles\n[REGN-003, REGN-006]
+R --> C : franjas
+C --> UI : franjas
+UI --> P : muestra fecha, hora y profesional
+loop hasta obtener una franja bloqueada
+  P -> UI : elige franja
+  UI -> C : bloquearFranja(franja)
+  alt franja DISPONIBLE y sin bloqueo vigente
+    C --> UI : codigoBloqueo (5 min) [RQF-002]
+  else franja ya no libre [RQF-001]
+    UI -> C : proponerFranjasAlternativas(servicio, franja)
+    C --> UI : hasta 3 franjas próximas
+    UI --> P : muestra las alternativas
+  end
+end
+P -> UI : introduce sus datos, acepta RGPD y envía [REGN-009]
+UI -> UI : valida campos obligatorios y formato
+UI -> C : solicitarCitaWeb(servicio, codigoBloqueo, datosPaciente, motivo, RGPD)
+activate C
+C -> K : registrarOActualizarPaciente(datosPaciente, RGPD)
+K -> R : buscar por DNI y guardar
+K --> C : paciente
+C -> R : contar citas web activas [REGN-004]
+R --> C : n
+break n = 2, datos no coincidentes o bloqueo caducado
+  C --> UI : error y liberación del bloqueo
+  UI --> P : indica el motivo y el teléfono de la clínica
+end
+C -> R : guardar Cita PENDIENTE, franja OCUPADA\ny CambioEstadoCita(– → PENDIENTE) [REGN-011, REGN-012]
+ref over C, R : CU-008 Enviar notificación (ACUSE_SOLICITUD, EMAIL)
+C --> UI : cita
+deactivate C
+UI --> P : resguardo con código, franja y estado PENDIENTE
+@enduml

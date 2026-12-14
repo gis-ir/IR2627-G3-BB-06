@@ -1,0 +1,33 @@
+@startuml
+!include estilo.iuml
+actor "Paciente /\nvisitante" as P
+participant ":PortalWebPublico" as UI
+participant ":ControladorContenidos" as K
+database ":RepositorioDatos" as R
+participant "«externo»\n:MotorNLP" as X
+P -> UI : abre el asistente y escribe una pregunta
+UI -> K : preguntarAsistente(pregunta)
+activate K
+K -> K : elimina datos personales o médicos de la pregunta
+K -> K : comprueba si describe síntomas
+alt describe síntomas [REGN-013]
+  K --> UI : sin consejo médico: pedir cita,\no urgencias si hay signos de alarma
+else duda general
+  K -> R : FAQ, guías y servicios PUBLICADO [REGN-007]
+  R --> K : contenidos
+  K -> X : buscarRespuesta(preguntaFiltrada, contenidos)
+  alt encuentra respuesta
+    X --> K : contenido más adecuado
+    K --> UI : respuesta y enlace a su origen
+  else sin respuesta o servicio caído [RQNF-003]
+    X --> K : vacío
+    K --> UI : teléfono de la clínica y «Pedir cita»
+    deactivate K
+  end
+end
+UI --> P : muestra la respuesta
+opt la duda es sobre citas
+  P -> UI : «Pedir cita»
+  ref over P, K : CU-001 Solicitar cita previa web
+end
+@enduml

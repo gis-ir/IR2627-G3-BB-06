@@ -1,0 +1,39 @@
+@startuml
+!include estilo.iuml
+actor "Profesional\nsanitario" as A
+participant ":IntranetClinica" as UI
+participant ":ControladorClinico" as K
+participant ":ControladorCitasYAgenda" as C
+database ":RepositorioDatos" as R
+A -> UI : accede a su agenda del día
+UI -> K : consultarAgendaClinica(fecha)
+K -> R : citas CONFIRMADA y ATENDIDA de sus franjas
+R --> K : citas
+K --> UI : citas
+A -> UI : selecciona una cita
+UI -> K : consultarFichaClinica(dni)
+K -> K : comprueba que es profesional sanitario [REGN-014]
+K -> R : registrar el acceso (profesional, fecha y hora) [RQI-015]
+K -> R : ficha y consultas anteriores
+R --> K : ficha o vacío
+K --> UI : ficha o vacío
+A -> UI : introduce agudeza, PIO, diagnóstico y tratamiento
+UI -> K : registrarConsulta(codigoCita, datosConsulta)
+activate K
+K -> R : cita, franja y profesional titular
+R --> K : datos
+alt cita CONFIRMADA y titular de la franja [REGN-008, REGN-010]
+  opt el paciente no tiene ficha
+    K -> R : crear FichaClinica (numHistoria, fechaApertura)
+  end
+  K -> R : guardar ConsultaOftalmologica
+  K -> C : registrarAsistencia(codigoCita)
+  C -> R : Cita ATENDIDA y CambioEstadoCita\n(CONFIRMADA → ATENDIDA) [REGN-011]
+  K --> UI : consulta
+  UI --> A : historial de la ficha actualizado
+else no titular, estado incorrecto o datos no válidos
+  K --> UI : error
+  deactivate K
+  UI --> A : bloquea el registro o señala el dato
+end
+@enduml

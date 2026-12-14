@@ -1,0 +1,30 @@
+@startuml
+!include estilo.iuml
+actor "Recepcionista" as A
+participant ":IntranetClinica" as UI
+participant ":ControladorCitasYAgenda" as C
+database ":RepositorioDatos" as R
+participant ":ServicioNotificaciones\nYSeguridad" as N
+A -> UI : localiza la cita y elige «Reprogramar»
+UI -> C : consultarFranjasDisponibles(servicio, desde, hasta, canal)
+C -> R : buscar franjas DISPONIBLE compatibles
+R --> C : franjas
+C --> UI : franjas
+A -> UI : elige nueva franja, motivo y medio
+UI -> C : reprogramarCita(codigoCita, nuevaFranja, motivo, medio)
+activate C
+C -> C : comprueba cita CONFIRMADA no iniciada\ny franja compatible [REGN-002, REGN-006, REGN-010]
+alt nueva franja DISPONIBLE
+  C -> R : crear citaNueva CONFIRMADA (mismo paciente,\nservicio y canal) con nuevaFranja OCUPADA
+  C -> R : enlazar reprogramaA(citaOriginal, citaNueva)
+  C -> R : citaOriginal REPROGRAMADA\ny su franja DISPONIBLE
+  C -> R : CambioEstadoCita de ambas citas,\ncon motivo y recepcionista [REGN-011]
+  C -> N : enviarNotificacion(citaNueva, REPROGRAMACION, medio)
+  C --> UI : citaNueva
+  UI --> A : muestra el nuevo código y la agenda actualizada
+else la franja se ha ocupado entretanto
+  C --> UI : error
+  deactivate C
+  UI --> A : lo indica y vuelve a ofrecer franjas
+end
+@enduml

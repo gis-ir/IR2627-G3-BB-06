@@ -1,0 +1,85 @@
+@startuml
+!pragma layout smetana
+skinparam dpi 170
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #24476B
+skinparam class {
+ BorderColor #24476B
+ BackgroundColor #F5F8FB
+ HeaderBackgroundColor #D3DFEC
+}
+hide circle
+hide empty members
+left to right direction
+skinparam nodesep 25
+skinparam ranksep 60
+class PortalWebPublico <<presentación>>
+class IntranetClinica <<presentación>>
+interface ICitasYAgenda <<interfaz>> {
+  consultarFranjasDisponibles()
+  bloquearFranja()
+  proponerFranjasAlternativas()
+  solicitarCitaWeb()
+  consultarSolicitudesPendientes()
+  acordarYConfirmarCita()
+  rechazarSolicitud()
+  registrarCitaDirecta()
+  reprogramarCita()
+  cancelarCita()
+  consultarMisCitas()
+  consultarAgendaGeneral()
+  consultarFranjas()
+  crearFranja()
+  desactivarFranja()
+  consultarAuditoria()
+  marcarNoPresentadas()
+  registrarAsistencia()
+}
+class ControladorCitasYAgenda <<lógica de negocio>>
+ICitasYAgenda <|.. ControladorCitasYAgenda
+interface IClinica <<interfaz>> {
+  buscarPacientePorDni()
+  registrarOActualizarPaciente()
+  consultarAgendaClinica()
+  consultarFichaClinica()
+  actualizarFichaClinica()
+  registrarConsulta()
+}
+class ControladorClinico <<lógica de negocio>>
+IClinica <|.. ControladorClinico
+interface IContenidos <<interfaz>> {
+  consultarServiciosPublicados()
+  consultarEquipoEInstalaciones()
+  consultarGuiasYFaq()
+  preguntarAsistente()
+  solicitarCambio()
+  consultarPeticionesPendientes()
+  aplicarCambio()
+  rechazarCambio()
+  guardarServicio()
+  redactarContenido()
+  enviarAValidacion()
+  consultarContenidosPendientes()
+  validarContenido()
+  devolverABorrador()
+}
+class ControladorContenidos <<lógica de negocio>>
+IContenidos <|.. ControladorContenidos
+interface INotificacionesYSeguridad <<interfaz>> {
+  iniciarSesion()
+  verificarSegundoFactor()
+  cerrarSesion()
+  enviarNotificacion()
+  enviarRecordatorios()
+}
+class ServicioNotificacionesYSeguridad <<lógica de negocio>>
+INotificacionesYSeguridad <|.. ServicioNotificacionesYSeguridad
+PortalWebPublico ..> ICitasYAgenda : usa
+PortalWebPublico ..> IContenidos : usa
+IntranetClinica ..> ICitasYAgenda : usa
+IntranetClinica ..> IClinica : usa
+IntranetClinica ..> IContenidos : usa
+IntranetClinica ..> INotificacionesYSeguridad : usa
+@enduml

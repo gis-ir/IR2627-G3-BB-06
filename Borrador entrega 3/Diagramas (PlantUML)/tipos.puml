@@ -1,0 +1,84 @@
+@startuml
+!pragma layout smetana
+skinparam dpi 170
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam classAttributeIconSize 0
+skinparam class {
+ BorderColor #24476B
+ BackgroundColor #F5F8FB
+ HeaderBackgroundColor #D3DFEC
+}
+hide circle
+hide empty members
+class DatosPaciente <<tipo de datos>> {
+ dni : Texto
+ nombre : Texto
+ apellidos : Texto
+ fechaNacimiento : Fecha
+ telefono : Texto
+ email : Texto
+}
+class DatosConsulta <<tipo de datos>> {
+ agudezaVisualOD : Real [0..1]
+ agudezaVisualOI : Real [0..1]
+ pioOD : Real [0..1]
+ pioOI : Real [0..1]
+ diagnostico : Texto
+ tratamientoPrescrito : Texto [0..1]
+}
+class DatosServicio <<tipo de datos>> {
+ codigo : Texto
+ titulo : Texto
+ descripcionPublica : Texto
+ duracionEstimadaMin : Entero
+ tarifaBase : Real
+ requiereEquipamientoEspecial : Booleano
+ prestaciones : DatosPrestacion [*]
+}
+class DatosPrestacion <<tipo de datos>> {
+ numColegiado : Texto
+ tarifaEspecifica : Real [0..1]
+ fechaHabilitacion : Fecha
+}
+class DatosContenido <<tipo de datos>> {
+ tipo : TipoContenido
+ titulo : Texto
+ texto : Texto
+ slugUrl : Texto [0..1]
+ categoria : CategoriaFAQ [0..1]
+ ordenVisualizacion : Entero [0..1]
+}
+class Sesion <<tipo de datos>> {
+ idEmpleado : Texto
+ roles : Texto [1..*]
+ caducidad : FechaHora
+}
+class RespuestaAsistente <<tipo de datos>> {
+ texto : Texto
+ origen : ContenidoPublico [0..1]
+ derivaAClinica : Booleano
+}
+class InformacionClinica <<tipo de datos>> {
+ profesionales : ProfesionalSanitario [*]
+ gabinetes : Gabinete [*]
+ direccion : Texto
+ telefono : Texto
+ email : Texto
+ horario : Texto
+}
+enum TipoContenido <<enumeración>> {
+ SERVICIO
+ GUIA
+ PREGUNTA_FRECUENTE
+}
+DatosServicio *-- DatosPrestacion
+DatosContenido ..> TipoContenido
+DatosPaciente -[hidden]right- DatosConsulta
+DatosConsulta -[hidden]right- DatosServicio
+DatosServicio -[hidden]right- DatosContenido
+DatosPaciente -[hidden]down- Sesion
+Sesion -[hidden]right- InformacionClinica
+DatosConsulta -[hidden]down- InformacionClinica
+InformacionClinica -[hidden]down- RespuestaAsistente
+@enduml

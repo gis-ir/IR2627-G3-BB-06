@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<object id="Xu8brDqfJJkR" classes="traceable-object paragraph" acceptedChildren=":Proteus-none" acceptedParents=":Proteus-document section" selectedCategory="detail">
+  <properties>
+    <stringProperty name=":Proteus-name" category="general"><![CDATA[Documentación relevante]]></stringProperty>
+    <dateProperty name=":Proteus-date" category="general">2026-12-14</dateProperty>
+    <stringProperty name="version" category="general"><![CDATA[1.0]]></stringProperty>
+    <traceProperty name="authors" category="general" acceptedTargets="stakeholder" traceType=":Proteus-author"/>
+    <traceProperty name="sources" category="general" acceptedTargets="stakeholder" traceType=":Proteus-information-source"/>
+    <markdownProperty name="text" category="detail"><![CDATA[Documentos y normas que se han tenido en cuenta para elaborar esta especificación.
+
+**Documentación de la clínica**
+
+- Sitio web actual de Oftalmólogos Díaz: http://www.oftalmologosdiaz.com/
+- Actas de las reuniones con la clínica (apéndice A).
+
+**Legislación aplicable**
+
+- Reglamento (UE) 2016/679, Reglamento General de Protección de Datos (RGPD).
+- Ley Orgánica 3/2018, de Protección de Datos Personales y garantía de los derechos digitales (LOPDGDD).
+- Ley 41/2002, básica reguladora de la autonomía del paciente y de derechos y obligaciones en materia de información y documentación clínica.
+- Real Decreto 311/2022, por el que se regula el Esquema Nacional de Seguridad (ENS).
+
+**Estándares y metodología**
+
+- Pautas de Accesibilidad para el Contenido Web (WCAG) 2.1, nivel AA, del W3C.
+- MADEJA, Marco de Desarrollo de la Junta de Andalucía, área de Ingeniería de Requisitos.
+- Guía del proyecto semestral de la asignatura Ingeniería de Requisitos, curso 2026-2027, Universidad de Sevilla.
+
+**Documentos relacionados**
+
+- Documento de Análisis del Sistema (DAS) de este mismo proyecto.]]></markdownProperty>
+    <traceProperty name="dependencies" category="dependencies" acceptedTargets="traceable-object" traceType=":Proteus-dependency"/>
+    <markdownProperty name="comments" category="comments"><![CDATA[]]></markdownProperty>
+  </properties>
+  <children/>
+</object>

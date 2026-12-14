@@ -1,0 +1,22 @@
+@startuml
+!include estilo.iuml
+participant ":ControladorCitasYAgenda" as C
+participant ":ServicioNotificaciones\nYSeguridad" as N
+participant "«externo»\n:ServicioMensajeriaExterno" as X
+database ":RepositorioDatos" as R
+C -> N : enviarNotificacion(cita, tipo, medio)
+activate N
+N -> R : datos de la cita, franja, gabinete y contacto
+R --> N : datos
+N -> N : compone el mensaje
+N -> X : enviarMensaje(destinatario, asunto, cuerpo, medio)
+alt envío aceptado
+  X --> N : entregada = verdadero
+else error o sin respuesta
+  X --> N : entregada = falso
+end
+N -> R : guardar Notificacion(tipo, medio, fechaHoraEnvio, entregada)
+N --> C : notificacion
+deactivate N
+note over C, R : Un fallo de envío no deshace el cambio de la cita: queda registrado y se destaca en la auditoría (CU-011)
+@enduml

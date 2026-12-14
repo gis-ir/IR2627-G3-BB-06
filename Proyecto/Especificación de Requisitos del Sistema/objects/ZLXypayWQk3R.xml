@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<object id="ZLXypayWQk3R" classes="parameter" acceptedChildren=":Proteus-none" acceptedParents="system-operation">
+  <properties>
+    <stringProperty name=":Proteus-name" category="general"><![CDATA[franja]]></stringProperty>
+    <stringProperty name="type" category="general"><![CDATA[FranjaHoraria]]></stringProperty>
+    <markdownProperty name="description" category="detail"><![CDATA[franja que ya no está libre]]></markdownProperty>
+    <markdownProperty name="comments" category="comments"><![CDATA[]]></markdownProperty>
+  </properties>
+  <children/>
+</object>

@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<object id="NBBfUdeMT96G" classes="section" acceptedChildren=":Proteus-any" acceptedParents=":Proteus-document section">
+  <properties>
+    <stringProperty name=":Proteus-name" category="general"><![CDATA[INotificacionesYSeguridad: acceso y avisos]]></stringProperty>
+    <markdownProperty name="comments" category="general"><![CDATA[]]></markdownProperty>
+  </properties>
+  <children>
+    <child id="BsfJgzXzYA3U"/>
+    <child id="q2tKLmXx694S"/>
+    <child id="UEa4hjsQTibr"/>
+    <child id="Qwt84WyyfMNh"/>
+    <child id="mByfpw3Zy6E9"/>
+    <child id="mAkkVxrd8Xqc"/>
+  </children>
+</object>

@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<object id="JDCya3drxHci" classes="parameter" acceptedChildren=":Proteus-none" acceptedParents="system-operation">
+  <properties>
+    <stringProperty name=":Proteus-name" category="general"><![CDATA[codigoBloqueo]]></stringProperty>
+    <stringProperty name="type" category="general"><![CDATA[Texto]]></stringProperty>
+    <markdownProperty name="description" category="detail"><![CDATA[bloqueo obtenido con bloquearFranja]]></markdownProperty>
+    <markdownProperty name="comments" category="comments"><![CDATA[]]></markdownProperty>
+  </properties>
+  <children/>
+</object>

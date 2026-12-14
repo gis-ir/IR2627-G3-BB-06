@@ -1,0 +1,37 @@
+@startuml
+!include estilo.iuml
+actor "Paciente" as P
+participant ":PortalWebPublico" as UI
+participant ":ControladorCitasYAgenda" as C
+database ":RepositorioDatos" as R
+participant ":ServicioNotificaciones\nYSeguridad" as N
+P -> UI : accede a «Mis citas» e introduce DNI y código
+UI -> C : consultarMisCitas(dni, codigoCita)
+C -> R : buscar cita con ese código y DNI
+alt no coinciden
+  C --> UI : vacío
+  UI --> P : «Datos no encontrados» (sin revelar si el DNI existe)
+else coinciden
+  C -> R : citas del paciente y sus notificaciones
+  R --> C : citas, notificaciones
+  C --> UI : citas, notificaciones
+  UI --> P : muestra el estado de sus citas y avisos
+  opt cancelar una cita PENDIENTE o CONFIRMADA
+    P -> UI : «Cancelar» y confirma
+    UI -> C : cancelarCita(codigoCita, motivo, EMAIL)
+    activate C
+    C -> C : faltan 24 h o más [REGN-005]
+    alt dentro de plazo
+      C -> R : Cita CANCELADA y franja DISPONIBLE [RQF-003]
+      C -> R : CambioEstadoCita(anterior → CANCELADA),\nsin recepcionista [REGN-011]
+      C -> N : enviarNotificacion(cita, CANCELACION, EMAIL)
+      C --> UI : cita cancelada
+      UI --> P : lista actualizada
+    else fuera de plazo
+      C --> UI : no permitido
+      deactivate C
+      UI --> P : indica el teléfono de la clínica
+    end
+  end
+end
+@enduml

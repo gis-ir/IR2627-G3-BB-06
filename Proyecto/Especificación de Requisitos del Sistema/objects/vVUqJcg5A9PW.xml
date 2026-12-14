@@ -50,9 +50,7 @@
 
 **Frecuencia esperada:** Varias veces al día
 
-**Clases del DAS implicadas:** Paciente, Cita, FranjaHoraria, ProfesionalSanitario, Gabinete, Notificacion
-
-**Comentarios:** ]]></markdownProperty>
+**Clases del DAS implicadas:** Paciente, Cita, FranjaHoraria, ProfesionalSanitario, Gabinete, Notificacion]]></markdownProperty>
   </properties>
   <children/>
 </object>

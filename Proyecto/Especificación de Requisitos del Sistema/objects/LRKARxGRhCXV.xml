@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<object id="LRKARxGRhCXV" classes="parameter" acceptedChildren=":Proteus-none" acceptedParents="system-operation">
+  <properties>
+    <stringProperty name=":Proteus-name" category="general"><![CDATA[estado]]></stringProperty>
+    <stringProperty name="type" category="general"><![CDATA[EstadoCita [0..1]]]></stringProperty>
+    <markdownProperty name="description" category="detail"><![CDATA[estado de la cita]]></markdownProperty>
+    <markdownProperty name="comments" category="comments"><![CDATA[]]></markdownProperty>
+  </properties>
+  <children/>
+</object>

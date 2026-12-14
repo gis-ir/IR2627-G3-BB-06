@@ -1,0 +1,3003 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oftalmólogos Díaz · Clínica Oftalmológica en Las Palmas de Gran Canaria</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            navy: { 950: '#091A2B', 900: '#0F2942', 800: '#163A5C' },
+            cerulean: { 600: '#0284C7', 700: '#0369A1', 50: '#F0F9FF' },
+            medical: { 600: '#0D9488', 700: '#0F766E', 50: '#F0FDFA' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    }
+    .hero-overlay {
+      background: linear-gradient(100deg, rgba(9, 26, 43, 0.92) 0%, rgba(15, 41, 66, 0.78) 55%, rgba(13, 148, 136, 0.45) 100%);
+    }
+    .view-fade {
+      animation: viewFade 0.2s ease-out;
+    }
+    @keyframes viewFade {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-teal-100 selection:text-teal-950">
+
+  <!-- ======================================================================= -->
+  <!-- BARRA SUPERIOR COMPACTA DE CAMBIO DE VISTA (PROTOTIPO INTERACTIVO)      -->
+  <!-- ======================================================================= -->
+  <div class="bg-navy-950 text-white sticky top-0 z-50 border-b border-slate-800 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-12 flex items-center justify-between gap-2 overflow-x-auto">
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="w-2 h-2 rounded-full bg-teal-400"></span>
+        <span class="text-xs font-semibold tracking-wide text-slate-300">Vista del prototipo:</span>
+      </div>
+
+      <nav aria-label="Selector de perfil" class="flex items-center gap-1 shrink-0">
+        <button type="button" onclick="switchRole('paciente')" data-role="paciente"
+          class="role-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-medical-600 text-white">
+          <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+          <span>Web Paciente</span>
+        </button>
+
+        <button type="button" onclick="switchRole('recepcion')" data-role="recepcion"
+          class="role-tab px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-white/10">
+          <i data-lucide="calendar-check-2" class="w-3.5 h-3.5"></i>
+          <span>Recepción</span>
+          <span id="navBadgePendientes" class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-amber-400 text-navy-950">2</span>
+        </button>
+
+        <button type="button" onclick="switchRole('doctor')" data-role="doctor"
+          class="role-tab px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-white/10">
+          <i data-lucide="stethoscope" class="w-3.5 h-3.5"></i>
+          <span>Consulta Médica</span>
+        </button>
+
+        <button type="button" onclick="switchRole('admin')" data-role="admin"
+          class="role-tab px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-white/10">
+          <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+          <span>Contenidos y Validación</span>
+          <span id="navBadgeValidacion" class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-purple-400 text-navy-950">1</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- CONTENEDOR TOASTS -->
+  <div id="toastContainer" class="fixed bottom-20 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <main class="flex-1">
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 1: WEB PÚBLICA / PACIENTE                                       -->
+    <!-- ===================================================================== -->
+    <div id="view-paciente" class="role-view view-fade">
+
+      <!-- CABECERA WEB -->
+      <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-12 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+          <a href="#inicio" class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-navy-900 text-white flex items-center justify-center shadow-xs">
+              <i data-lucide="eye" class="w-5 h-5 text-teal-300"></i>
+            </div>
+            <div>
+              <span class="font-display font-extrabold text-base sm:text-lg text-navy-900 block leading-none">Oftalmólogos Díaz</span>
+              <span class="text-[11px] font-medium text-medical-700 block mt-0.5">Las Palmas de Gran Canaria</span>
+            </div>
+          </a>
+
+          <nav class="hidden md:flex items-center gap-6 text-xs sm:text-sm font-medium text-slate-600">
+            <a href="#especialidades" class="hover:text-navy-900 transition">Especialidades</a>
+            <a href="#equipo" class="hover:text-navy-900 transition">Equipo e Instalaciones</a>
+            <a href="#faq" class="hover:text-navy-900 transition">Salud Visual y FAQ</a>
+            <a href="#mis-citas" class="text-navy-900 font-semibold hover:text-medical-700 transition flex items-center gap-1">
+              <i data-lucide="calendar-search" class="w-3.5 h-3.5 text-medical-600"></i>
+              Mis Citas
+            </a>
+          </nav>
+
+          <a href="#solicitar-cita"
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-medical-600 hover:bg-medical-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition">
+            <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+            <span>Pedir Cita</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- HERO VISUAL DIRECTO -->
+      <section id="inicio" class="relative bg-navy-900 text-white overflow-hidden">
+        <img
+          src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1920&q=80"
+          onerror="this.onerror=null;this.src='https://placehold.co/1920x700/0F2942/FFFFFF?text=Oftalmologos+Diaz';"
+          alt="Clínica Oftalmólogos Díaz"
+          class="absolute inset-0 w-full h-full object-cover object-center"
+        />
+        <div class="absolute inset-0 hero-overlay"></div>
+
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
+          <div class="grid lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-7 space-y-5">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/10 backdrop-blur-md text-teal-200 border border-white/15">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-teal-300"></i>
+                Centro Especializado de Salud Visual
+              </span>
+
+              <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+                Oftalmología y Optometría Avanzada en Las Palmas.
+              </h1>
+
+              <p class="text-sm sm:text-base text-slate-200 max-w-xl">
+                Diagnóstico ocular de alta precisión, cirugía y contactología sin esperas.
+              </p>
+
+              <div class="flex flex-wrap items-center gap-3 pt-1">
+                <a href="#solicitar-cita"
+                  class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-medical-600 hover:bg-medical-700 text-white text-sm font-semibold shadow-lg transition">
+                  <i data-lucide="calendar-check" class="w-4 h-4"></i>
+                  <span>Solicitar Cita Online</span>
+                </a>
+                <a href="#especialidades"
+                  class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-sm font-semibold transition">
+                  <span>Ver Especialidades</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Tarjeta compacta de ubicación y horario -->
+            <div class="lg:col-span-5">
+              <div class="bg-white/95 backdrop-blur-md text-slate-900 rounded-2xl p-6 shadow-xl space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <h2 class="text-base font-bold text-navy-900">Información de la Clínica</h2>
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Abierto
+                  </span>
+                </div>
+
+                <div class="space-y-3 text-xs sm:text-sm">
+                  <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-medical-50 text-medical-700 flex items-center justify-center shrink-0">
+                      <i data-lucide="map-pin" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                      <p class="font-bold text-navy-900">C. Eduardo Benot, 23</p>
+                      <p class="text-xs text-slate-500">35008 Las Palmas de Gran Canaria, Las Palmas</p>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-cerulean-50 text-cerulean-600 flex items-center justify-center shrink-0">
+                      <i data-lucide="clock" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                      <p class="font-bold text-navy-900">Lunes a Viernes</p>
+                      <p class="text-xs text-slate-500">09:00 – 14:00 y 16:00 – 20:00</p>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-slate-100 text-navy-900 flex items-center justify-center shrink-0">
+                      <i data-lucide="phone" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                      <p class="font-bold text-navy-900">928 26 23 11</p>
+                      <p class="text-xs text-slate-500">Atención telefónica y urgencias</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ESPECIALIDADES Y SERVICIOS -->
+      <section id="especialidades" class="py-12 sm:py-16 bg-slate-50 border-b border-slate-200/70">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-medical-700">Catálogo Clínico</span>
+              <h2 class="text-2xl font-extrabold text-navy-900">Especialidades y Servicios</h2>
+            </div>
+            <p class="text-xs text-slate-500">Seleccione un servicio para pedir cita directa.</p>
+          </div>
+
+          <div id="catalogoServiciosGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </div>
+      </section>
+
+      <!-- SOLICITAR CITA PREVIA ONLINE -->
+      <section id="solicitar-cita" class="py-12 sm:py-16 bg-white border-b border-slate-200/70">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-cerulean-600">Reserva Online</span>
+              <h2 class="text-2xl font-extrabold text-navy-900">Solicitar Cita Previa</h2>
+              <p class="text-xs text-slate-500">Elija servicio y franja. Recepción revisará la solicitud y le confirmará la cita.</p>
+            </div>
+            <button type="button" onclick="autocompletarEjemploPaciente()"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs font-semibold transition self-start">
+              <i data-lucide="wand-2" class="w-3.5 h-3.5 text-medical-600"></i>
+              Rellenar ejemplo
+            </button>
+          </div>
+
+          <div class="bg-slate-50 rounded-2xl border border-slate-200/90 p-6 sm:p-8">
+            <form id="formSolicitarCitaWeb" class="space-y-4">
+              <div class="grid sm:grid-cols-3 gap-3.5">
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Servicio solicitado *</label>
+                  <select id="selectPacServicio" required
+                    class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-sm focus:ring-2 focus:ring-medical-600 outline-none"></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Canal</label>
+                  <p class="px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-sm text-slate-600">Solicitud web</p>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Franja horaria *</label>
+                <div id="listaFranjasPaciente" class="grid sm:grid-cols-2 gap-2"></div>
+                <div id="avisoBloqueo" class="hidden mt-2 px-3 py-2 rounded-xl bg-teal-50 border border-teal-200 text-xs text-teal-900 flex flex-wrap items-center justify-between gap-2"></div>
+              </div>
+
+              <div class="grid sm:grid-cols-3 gap-3.5">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">DNI / NIE *</label>
+                  <input type="text" id="inputPacDni" required placeholder="28451920K"
+                    class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-sm focus:ring-2 focus:ring-medical-600 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre *</label>
+                  <input type="text" id="inputPacNombre" required placeholder="Laura"
+                    class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-sm focus:ring-2 focus:ring-medical-600 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Apellidos *</label>
+                  <input type="text" id="inputPacApellidos" required placeholder="Méndez Navarro"
+                    class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-sm focus:ring-2 focus:ring-medical-600 outline-none" />
+                </div>
+              </div>
+
+              <div class="grid sm:grid-cols-3 gap-3.5">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Fecha de nacimiento *</label>
+                  <input type="date" id="inputPacFechaNac" required
+                    class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-sm focus:ring-2 focus:ring-medical-600 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Teléfono móvil *</label>
+                  <input type="tel" id="inputPacTelefono" required placeholder="644 812 930"
+                    class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-sm focus:ring-2 focus:ring-medical-600 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Correo electrónico *</label>
+                  <input type="email" id="inputPacEmail" required placeholder="laura@correo.es"
+                    class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-sm focus:ring-2 focus:ring-medical-600 outline-none" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Motivo breve (opcional)</label>
+                <input type="text" id="inputPacMotivo" placeholder="Ej. Revisión anual, molestias con lentillas..."
+                  class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-sm focus:ring-2 focus:ring-medical-600 outline-none" />
+              </div>
+
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
+                <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+                  <input type="checkbox" id="checkPacRgpd" required class="w-4 h-4 rounded text-medical-600" />
+                  <span>Acepto la política de privacidad y protección de datos (RGPD) *</span>
+                </label>
+
+                <button type="submit"
+                  class="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-medical-600 hover:bg-medical-700 text-white text-sm font-semibold shadow-xs transition">
+                  <i data-lucide="send" class="w-4 h-4"></i>
+                  <span>Enviar Solicitud</span>
+                </button>
+              </div>
+            </form>
+
+            <!-- Resguardo visual compacto -->
+            <div id="tarjetaResguardoCita" class="hidden mt-6 rounded-xl border border-teal-500/40 bg-white p-5 space-y-3 view-fade">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-8 h-8 rounded-lg bg-medical-600 text-white flex items-center justify-center">
+                    <i data-lucide="check" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h4 class="text-sm font-bold text-navy-900">Solicitud recibida · <span id="resCodigo" class="font-mono text-cerulean-700"></span></h4>
+                    <p class="text-xs text-slate-500" id="resServicio"></p>
+                  </div>
+                </div>
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                  Pendiente de confirmación
+                </span>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs text-slate-500">
+                <span>Acuse enviado por correo · <span id="resFechaHora" class="font-mono"></span></span>
+                <button type="button" onclick="switchRole('recepcion')"
+                  class="text-navy-900 font-semibold hover:text-medical-700 inline-flex items-center gap-1">
+                  <span>Ver en Recepción</span>
+                  <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- EQUIPO MÉDICO E INSTALACIONES -->
+      <section id="equipo" class="py-12 sm:py-16 bg-slate-50 border-b border-slate-200/70">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+          <div class="space-y-6">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-medical-700">Especialistas Colegiados</span>
+              <h2 class="text-2xl font-extrabold text-navy-900">Cuadro Médico</h2>
+            </div>
+            <div id="cuadroMedicoGrid" class="grid md:grid-cols-3 gap-6"></div>
+          </div>
+
+          <div class="space-y-6 pt-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-cerulean-600">Tecnología Ocular</span>
+              <h2 class="text-2xl font-extrabold text-navy-900">Gabinetes e Instalaciones</h2>
+            </div>
+            <div id="instalacionesGrid" class="grid md:grid-cols-3 gap-6"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SALUD VISUAL Y FAQ -->
+      <section id="faq" class="py-12 sm:py-16 bg-white border-b border-slate-200/70">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-8 items-start">
+          <!-- Guías breves -->
+          <div class="lg:col-span-5 space-y-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-medical-700">Recomendaciones</span>
+              <h2 class="text-xl font-extrabold text-navy-900">Guías de Salud Visual</h2>
+            </div>
+            <div id="seccionesInformativasContainer" class="space-y-3"></div>
+          </div>
+
+          <!-- Preguntas frecuentes -->
+          <div class="lg:col-span-7 space-y-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-cerulean-600">Dudas Rápidas</span>
+              <h2 class="text-xl font-extrabold text-navy-900">Preguntas Frecuentes (FAQ)</h2>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <div class="relative flex-1">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="faqSearchInput" oninput="renderPacienteFaq()"
+                  placeholder="Buscar duda (lentillas, precios, OCT...)"
+                  class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-medical-600" />
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="setFaqCategoria('Todas')" data-fcat="Todas"
+                  class="faq-cat-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-navy-900 text-white">Todas</button>
+                <button type="button" onclick="setFaqCategoria('Cita Previa')" data-fcat="Cita Previa"
+                  class="faq-cat-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700">Cita Previa</button>
+                <button type="button" onclick="setFaqCategoria('Contactología')" data-fcat="Contactología"
+                  class="faq-cat-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700">Contactología</button>
+                <button type="button" onclick="setFaqCategoria('Tarifas y Seguros')" data-fcat="Tarifas y Seguros"
+                  class="faq-cat-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700">Tarifas</button>
+                <button type="button" onclick="setFaqCategoria('Cirugía')" data-fcat="Cirugía"
+                  class="faq-cat-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700">Cirugía</button>
+              </div>
+            </div>
+
+            <div id="faqAccordionList" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MIS CITAS Y AVISOS -->
+      <section id="mis-citas" class="py-12 sm:py-16 bg-slate-50">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-5 shadow-2xs">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+              <div>
+                <h2 class="text-lg font-extrabold text-navy-900">Mis Citas y Avisos</h2>
+                <p class="text-xs text-slate-500">Introduzca su DNI o NIE y el código de una de sus solicitudes.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <input type="text" id="misCitasDniInput" value="28451920K" placeholder="DNI"
+                  class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono uppercase w-28 sm:w-32 outline-none focus:ring-2 focus:ring-medical-600" />
+                <input type="text" id="misCitasCodInput" value="CIT-2026-001" placeholder="Código de cita"
+                  class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono uppercase w-32 sm:w-36 outline-none focus:ring-2 focus:ring-medical-600" />
+                <button type="button" onclick="renderPacienteMisCitas()"
+                  class="px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold transition">
+                  Consultar
+                </button>
+              </div>
+            </div>
+
+            <div id="misCitasResultados" class="space-y-4 view-fade"></div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ASISTENTE VIRTUAL 24H FLOTANTE -->
+      <div class="fixed bottom-5 right-5 z-40">
+        <div id="chatWidgetPanel" class="hidden mb-3 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden view-fade">
+          <div class="bg-navy-900 text-white px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-teal-400"></span>
+              <span class="text-xs font-bold">Asistente Oftalmólogos Díaz · 24h</span>
+            </div>
+            <button type="button" onclick="toggleChatWidget(false)" class="text-slate-300 hover:text-white">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div id="chatMessages" class="p-3.5 space-y-2.5 max-h-60 overflow-y-auto text-xs bg-slate-50">
+            <div class="bg-white p-2.5 rounded-xl border border-slate-200 text-slate-700">
+              Hola, soy el asistente virtual de Oftalmólogos Díaz (Las Palmas). ¿En qué puedo ayudarle?
+            </div>
+          </div>
+          <form id="formAsistente" class="p-2.5 bg-white border-t border-slate-100 flex gap-1.5">
+            <input type="text" id="inputAsistente" required aria-label="Su pregunta" placeholder="Escriba su pregunta" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:ring-2 focus:ring-medical-600" />
+            <button type="submit" class="px-3 py-2 rounded-xl bg-medical-600 text-white text-xs font-semibold">Enviar</button>
+          </form>
+          <div class="p-2.5 bg-white border-t border-slate-100 flex flex-wrap gap-1.5">
+            <button type="button" onclick="askAssistant('¿Cómo se confirma mi cita web?')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-medium text-navy-900">¿Cómo pedir cita?</button>
+            <button type="button" onclick="askAssistant('¿Qué tarifas tienen?')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-medium text-navy-900">Tarifas</button>
+            <button type="button" onclick="askAssistant('Uso de lentillas antes de la revisión')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-medium text-navy-900">Uso de lentillas</button>
+            <button type="button" onclick="askAssistant('Tengo dolor y pérdida de visión')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-[11px] font-semibold text-rose-700">Síntomas urgentes</button>
+          </div>
+        </div>
+
+        <button type="button" onclick="toggleChatWidget()"
+          class="ml-auto flex items-center gap-2 px-4 py-3 rounded-full bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold shadow-xl border border-white/15 transition">
+          <i data-lucide="message-circle-question" class="w-4 h-4 text-teal-300"></i>
+          <span>Asistente 24h</span>
+        </button>
+      </div>
+
+      <!-- PIE DE PÁGINA LAS PALMAS DE GRAN CANARIA -->
+      <footer class="bg-navy-950 text-slate-300 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid md:grid-cols-3 gap-8 items-center">
+          <div class="space-y-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-medical-600 text-white flex items-center justify-center font-bold text-xs">OD</div>
+              <span class="font-display font-bold text-base text-white">Oftalmólogos Díaz</span>
+            </div>
+            <p class="text-xs text-slate-400">Clínica oftalmológica y optométrica en Las Palmas de Gran Canaria.</p>
+          </div>
+
+          <div class="space-y-1.5 text-xs">
+            <p class="font-bold text-white">Contacto y Ubicación</p>
+            <p class="text-slate-300">Dirección: C. Eduardo Benot, 23, 35008 Las Palmas de Gran Canaria, Las Palmas</p>
+            <p class="text-slate-300">Provincia: Las Palmas · Teléfono: <strong class="text-teal-300">928 26 23 11</strong></p>
+            <p class="text-slate-400">Horario: Lunes a Viernes 09:00–14:00 y 16:00–20:00</p>
+          </div>
+
+          <!-- Mapa Vectorial Las Palmas -->
+          <div class="rounded-xl overflow-hidden border border-slate-800 bg-navy-900 p-3">
+            <svg viewBox="0 0 340 110" class="w-full h-24 rounded-lg bg-[#0B2239]" xmlns="http://www.w3.org/2000/svg">
+              <path d="M0 0 L 65 0 Q 55 55, 70 110 L 0 110 Z" fill="#0284C7" fill-opacity="0.3"/>
+              <path d="M255 0 L 340 0 L 340 110 L 268 110 Q 250 55, 255 0 Z" fill="#0284C7" fill-opacity="0.25"/>
+              <line x1="65" y1="78" x2="260" y2="78" stroke="#475569" stroke-width="4"/>
+              <line x1="215" y1="8" x2="220" y2="105" stroke="#64748B" stroke-width="5"/>
+              <text x="8" y="55" fill="#7DD3FC" font-size="8" font-family="Inter">Las Canteras</text>
+              <text x="268" y="55" fill="#7DD3FC" font-size="8" font-family="Inter">Puerto de La Luz</text>
+              <circle cx="217" cy="42" r="10" fill="#0D9488" fill-opacity="0.35"/>
+              <circle cx="217" cy="42" r="4.5" fill="#14B8A6" stroke="#FFFFFF" stroke-width="1.5"/>
+              <rect x="82" y="14" width="150" height="20" rx="5" fill="#0F2942" stroke="#14B8A6" stroke-width="1"/>
+              <text x="90" y="27" fill="#FFFFFF" font-size="8.5" font-weight="bold" font-family="Inter">C. Eduardo Benot, 23 · 35008</text>
+            </svg>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 2: RECEPCIÓN                                                    -->
+    <!-- ===================================================================== -->
+    <section id="view-recepcion" class="role-view hidden view-fade max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-navy-900 text-white flex items-center justify-center font-bold text-sm">LG</div>
+          <div>
+            <h1 class="text-lg font-extrabold text-navy-900">Recepción y Agenda · Laura Gómez</h1>
+            <p class="text-xs text-slate-500">C. Eduardo Benot, 23 · Tel. 928 26 23 11</p>
+          </div>
+        </div>
+
+        <button type="button" onclick="abrirModalNuevaCitaDirecta()"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-medical-600 hover:bg-medical-700 text-white text-xs font-semibold transition self-start sm:self-auto">
+          <i data-lucide="phone-call" class="w-3.5 h-3.5"></i>
+          <span>+ Cita Telefónica / Presencial</span>
+        </button>
+      </div>
+
+      <!-- KPIs -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="bg-white rounded-xl border border-slate-200 p-4 flex items-center justify-between">
+          <div>
+            <span class="text-xs text-slate-500 block">Solicitudes Web</span>
+            <strong id="kpiRecPendientes" class="text-xl font-extrabold text-amber-600">0</strong>
+          </div>
+          <i data-lucide="inbox" class="w-5 h-5 text-amber-500"></i>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 flex items-center justify-between">
+          <div>
+            <span class="text-xs text-slate-500 block">Citas Confirmadas</span>
+            <strong id="kpiRecConfirmadas" class="text-xl font-extrabold text-emerald-600">0</strong>
+          </div>
+          <i data-lucide="calendar-check" class="w-5 h-5 text-emerald-500"></i>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 flex items-center justify-between">
+          <div>
+            <span class="text-xs text-slate-500 block">Franjas disponibles</span>
+            <strong id="kpiRecFranjasLibres" class="text-xl font-extrabold text-cerulean-600">0</strong>
+          </div>
+          <i data-lucide="clock" class="w-5 h-5 text-cerulean-600"></i>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 flex items-center justify-between">
+          <div>
+            <span class="text-xs text-slate-500 block">Avisos Enviados</span>
+            <strong id="kpiRecNotificaciones" class="text-xl font-extrabold text-navy-900">0</strong>
+          </div>
+          <i data-lucide="bell" class="w-5 h-5 text-navy-700"></i>
+        </div>
+      </div>
+
+      <!-- Pestañas Recepción -->
+      <div class="flex flex-wrap gap-1.5 border-b border-slate-200 pb-2.5">
+        <button type="button" onclick="switchRecepcionTab('pendientes')" data-rtab="pendientes"
+          class="rec-tab px-3.5 py-2 rounded-xl text-xs font-semibold bg-navy-900 text-white flex items-center gap-1.5">
+          <span>Solicitudes Web</span>
+          <span id="tabBadgePendientes" class="px-1.5 py-0.2 rounded-full text-[10px] bg-amber-400 text-navy-950 font-bold">0</span>
+        </button>
+        <button type="button" onclick="switchRecepcionTab('agenda')" data-rtab="agenda"
+          class="rec-tab px-3.5 py-2 rounded-xl text-xs font-medium bg-white text-slate-600 border border-slate-200">
+          Agenda General
+        </button>
+        <button type="button" onclick="switchRecepcionTab('franjas')" data-rtab="franjas"
+          class="rec-tab px-3.5 py-2 rounded-xl text-xs font-medium bg-white text-slate-600 border border-slate-200">
+          Franjas y Gabinetes
+        </button>
+        <button type="button" onclick="switchRecepcionTab('auditoria')" data-rtab="auditoria"
+          class="rec-tab px-3.5 py-2 rounded-xl text-xs font-medium bg-white text-slate-600 border border-slate-200">
+          Historial y Avisos
+        </button>
+      </div>
+
+      <!-- 2.1 Solicitudes Web -->
+      <div id="rtab-pendientes" class="rec-panel view-fade">
+        <div id="listaSolicitudesPendientes" class="grid md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- 2.2 Agenda General -->
+      <div id="rtab-agenda" class="rec-panel hidden view-fade">
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+          <div class="p-3.5 border-b border-slate-100 flex flex-wrap gap-1.5 bg-slate-50">
+            <button type="button" onclick="setFiltroAgenda('TODAS')" data-fagenda="TODAS" class="ag-filter px-3 py-1 rounded-lg text-xs font-semibold bg-navy-900 text-white">Todas</button>
+            <button type="button" onclick="setFiltroAgenda('PENDIENTE')" data-fagenda="PENDIENTE" class="ag-filter px-3 py-1 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-700">Pendientes</button>
+            <button type="button" onclick="setFiltroAgenda('CONFIRMADA')" data-fagenda="CONFIRMADA" class="ag-filter px-3 py-1 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-700">Confirmadas</button>
+            <button type="button" onclick="setFiltroAgenda('REPROGRAMADA')" data-fagenda="REPROGRAMADA" class="ag-filter px-3 py-1 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-700">Reprogramadas</button>
+            <button type="button" onclick="setFiltroAgenda('ATENDIDA')" data-fagenda="ATENDIDA" class="ag-filter px-3 py-1 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-700">Atendidas</button>
+            <button type="button" onclick="setFiltroAgenda('CANCELADA')" data-fagenda="CANCELADA" class="ag-filter px-3 py-1 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-700">Canceladas</button>
+            <button type="button" onclick="setFiltroAgenda('NO_PRESENTADA')" data-fagenda="NO_PRESENTADA" class="ag-filter px-3 py-1 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-700">No presentadas</button>
+            <button type="button" onclick="cerrarJornada()" title="En el sistema real es un proceso automático (RQF-004)" class="ml-auto px-3 py-1 rounded-lg text-xs font-semibold bg-orange-50 text-orange-800 border border-orange-200">Simular cierre de jornada</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase">
+                  <th class="py-3 px-4">Código / Canal</th>
+                  <th class="py-3 px-4">Paciente</th>
+                  <th class="py-3 px-4">Servicio</th>
+                  <th class="py-3 px-4">Fecha, Hora y Sala</th>
+                  <th class="py-3 px-4">Estado</th>
+                  <th class="py-3 px-4 text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tablaAgendaCompleta" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2.3 Franjas y Gabinetes -->
+      <div id="rtab-franjas" class="rec-panel hidden view-fade space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5">
+          <h3 class="text-sm font-bold text-navy-900 mb-3">Añadir franja horaria</h3>
+          <form id="formCrearFranja" class="grid sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Fecha</label>
+              <input type="date" id="frFecha" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Inicio</label>
+              <input type="time" id="frInicio" value="12:00" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Fin</label>
+              <input type="time" id="frFin" value="12:30" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Especialista</label>
+              <select id="frDoctor" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Gabinete</label>
+              <select id="frGabinete" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"></select>
+            </div>
+            <button type="submit" class="py-2 px-4 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold transition">
+              + Crear franja
+            </button>
+          </form>
+        </div>
+
+        <div id="gridGabinetesFranjas" class="grid lg:grid-cols-3 gap-5"></div>
+      </div>
+
+      <!-- 2.4 Historial y Avisos -->
+      <div id="rtab-auditoria" class="rec-panel hidden view-fade space-y-4">
+        <div class="flex items-center justify-between bg-white p-3.5 rounded-xl border border-slate-200">
+          <span class="text-xs font-bold text-navy-900">Filtrar registro por código de cita:</span>
+          <input type="text" id="auditFilterInput" oninput="renderAllRecepcion()" placeholder="Ej. CIT-2026-001"
+            class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-mono uppercase w-44 outline-none" />
+        </div>
+        <div class="grid lg:grid-cols-2 gap-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+            <h3 class="text-sm font-bold text-navy-900">Cambios de Estado</h3>
+            <div id="listaAuditoriaCambios" class="space-y-2.5 max-h-96 overflow-y-auto"></div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+            <h3 class="text-sm font-bold text-navy-900">Notificaciones Enviadas</h3>
+            <div id="listaAuditoriaNotificaciones" class="space-y-2.5 max-h-96 overflow-y-auto"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 3: CONSULTA MÉDICA                                              -->
+    <!-- ===================================================================== -->
+    <section id="view-doctor" class="role-view hidden view-fade max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 class="text-lg font-extrabold text-navy-900">Estación Clínica y Ficha del Paciente</h1>
+          <p class="text-xs text-slate-500">Agenda, antecedentes oculares y registro de exploración.</p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <label class="text-xs font-semibold text-slate-600">Especialista:</label>
+          <select id="selectDoctorSesion" onchange="onDoctorSessionChange()"
+            class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-navy-900 bg-slate-50 outline-none">
+            <option value="PROF-01">Dr. Antonio Díaz (Col. 35/14892)</option>
+            <option value="PROF-02">Dra. Elena Morales (Col. 35/17420)</option>
+            <option value="PROF-03">D. Carlos Ruiz (Col. 35/9412)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-6 items-start">
+        <!-- Columna izquierda: Citas del día + Petición web -->
+        <div class="lg:col-span-4 space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+            <h2 class="text-sm font-bold text-navy-900">Pacientes citados</h2>
+            <div id="doctorAgendaList" class="space-y-2.5"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-cerulean-600">Propuesta de Contenido Web</h3>
+            <form id="formPeticionCambioWeb" class="space-y-2.5">
+              <select id="petTipoContenido" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                <option value="Servicio / Tarifa">Servicio o Tarifa</option>
+                <option value="Guía de Salud Visual">Guía de Salud Visual</option>
+                <option value="Pregunta Frecuente">Pregunta Frecuente (FAQ)</option>
+              </select>
+              <textarea id="petDescripcion" rows="2" required placeholder="Indique el cambio a solicitar en la web..."
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"></textarea>
+              <button type="submit" class="w-full py-2 px-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold transition">
+                Enviar Solicitud a Administración
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Columna derecha: Ficha Clínica activa siempre precargada -->
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-6 space-y-5">
+          <div id="doctorActiveConsult" class="space-y-5">
+            <!-- Cabecera Ficha -->
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-md text-xs font-mono font-bold bg-navy-900 text-white" id="docFcHistoria"></span>
+                  <span class="text-xs text-slate-500">Apertura: <strong id="docFcApertura"></strong></span>
+                </div>
+                <span id="docFcEstadoBadge"></span>
+              </div>
+
+              <div>
+                <h3 class="text-base font-extrabold text-navy-900" id="docFcPacienteNombre"></h3>
+                <p class="text-xs text-slate-500" id="docFcPacienteMeta"></p>
+                <p class="text-[11px] text-slate-500 mt-1" id="docFcAcceso"></p>
+              </div>
+
+              <div class="grid sm:grid-cols-2 gap-3 pt-2 border-t border-slate-200/80 text-xs">
+                <div>
+                  <label class="text-slate-500 font-semibold block mb-1">Antecedentes Oculares</label>
+                  <input type="text" id="docFcAntecedentesInput"
+                    class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs text-slate-800" />
+                </div>
+                <div>
+                  <label class="text-slate-500 font-semibold block mb-1">Alergias Médicas</label>
+                  <div class="flex gap-1.5">
+                    <input type="text" id="docFcAlergiasInput"
+                      class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs text-rose-700 font-medium" />
+                    <button type="button" onclick="guardarCambiosFichaClinica()"
+                      class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-navy-900 font-semibold text-xs shrink-0">
+                      Guardar
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Consultas Anteriores -->
+            <div class="space-y-2">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Revisiones Anteriores</h4>
+              <div id="docHistorialPrevio" class="space-y-2"></div>
+            </div>
+
+            <!-- Aviso si la cita pertenece a otro facultativo -->
+            <div id="alertaBloqueoTitular" class="hidden rounded-xl bg-amber-50 border border-amber-200 p-3.5 text-xs text-amber-900 flex items-center gap-2.5">
+              <i data-lucide="alert-circle" class="w-4 h-4 text-amber-600 shrink-0"></i>
+              <span id="textoBloqueoTitular"></span>
+            </div>
+
+            <!-- Formulario de Exploración Oftalmológica -->
+            <form id="formRegistrarConsulta" class="space-y-3.5 pt-3 border-t border-slate-100">
+              <input type="hidden" id="docConsultaCodigoCita" />
+              <h4 class="text-sm font-bold text-navy-900">Registrar Exploración de Hoy</h4>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Agudeza OD</label>
+                  <input type="number" step="0.05" min="0" max="1.5" id="coAvOd" required placeholder="1.0"
+                    class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Agudeza OI</label>
+                  <input type="number" step="0.05" min="0" max="1.5" id="coAvOi" required placeholder="0.95"
+                    class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">PIO OD (mmHg)</label>
+                  <input type="number" step="0.5" min="5" max="50" id="coPioOd" required placeholder="14.0"
+                    class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">PIO OI (mmHg)</label>
+                  <input type="number" step="0.5" min="5" max="50" id="coPioOi" required placeholder="14.5"
+                    class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-sm" />
+                </div>
+              </div>
+
+              <div class="grid sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Diagnóstico *</label>
+                  <input type="text" id="coDiagnostico" required placeholder="Fondo de ojo y polo anterior normales"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Tratamiento / Prescripción</label>
+                  <input type="text" id="coTratamiento" placeholder="Lágrima artificial sin conservantes"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
+                </div>
+              </div>
+
+              <button type="submit" id="btnGuardarConsulta"
+                class="w-full py-2.5 px-4 rounded-xl bg-medical-600 hover:bg-medical-700 text-white text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2">
+                <i data-lucide="check-circle" class="w-4 h-4"></i>
+                <span>Guardar Consulta y Finalizar Atención</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 4: CONTENIDOS Y VALIDACIÓN CLÍNICA                              -->
+    <!-- ===================================================================== -->
+    <section id="view-admin" class="role-view hidden view-fade max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 class="text-lg font-extrabold text-navy-900">Gestión de Contenidos y Validación Médica</h1>
+          <p class="text-xs text-slate-500">Edición del catálogo web y aprobación por Dirección Médica antes de su publicación.</p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <label class="text-xs font-semibold text-slate-600">Perfil activo:</label>
+          <select id="selectValidadorClinico" onchange="renderAllAdmin()"
+            class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-navy-900 bg-slate-50 outline-none">
+            <option value="PROF-01">Dr. Antonio Díaz (Responsable Clínico)</option>
+            <option value="ADMIN-01">Administrador de Contenidos Web</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Pendientes de Validación Clínica -->
+      <div class="bg-white rounded-2xl border border-purple-200 p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-navy-900">Contenidos Pendientes de Aprobación Médica</h2>
+          <span id="estadoPermisoValidadorBadge"></span>
+        </div>
+        <div id="colaValidacionClinicaList" class="grid md:grid-cols-2 gap-3.5"></div>
+      </div>
+
+      <!-- Pestañas CMS -->
+      <div class="flex flex-wrap gap-1.5 border-b border-slate-200 pb-2.5">
+        <button type="button" onclick="switchAdminTab('servicios')" data-atab="servicios"
+          class="adm-tab px-3.5 py-2 rounded-xl text-xs font-semibold bg-navy-900 text-white">
+          Servicios Clínicos
+        </button>
+        <button type="button" onclick="switchAdminTab('contenidos')" data-atab="contenidos"
+          class="adm-tab px-3.5 py-2 rounded-xl text-xs font-medium bg-white text-slate-600 border border-slate-200">
+          Guías y FAQ
+        </button>
+        <button type="button" onclick="switchAdminTab('peticiones')" data-atab="peticiones"
+          class="adm-tab px-3.5 py-2 rounded-xl text-xs font-medium bg-white text-slate-600 border border-slate-200 flex items-center gap-1.5">
+          <span>Peticiones del Equipo Médico</span>
+          <span id="badgePeticionesAdmin" class="px-1.5 py-0.2 rounded-full text-[10px] bg-amber-100 text-amber-800 font-bold">0</span>
+        </button>
+      </div>
+
+      <!-- 4.1 Servicios -->
+      <div id="atab-servicios" class="adm-panel view-fade grid lg:grid-cols-12 gap-5 items-start">
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100" id="adminServiciosList"></div>
+
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h3 id="formServicioTitulo" class="text-sm font-bold text-navy-900">Añadir / Editar Servicio</h3>
+            <button type="button" onclick="resetFormServicioAdmin()" class="text-xs text-medical-700 font-semibold">Limpiar</button>
+          </div>
+          <form id="formAdminServicio" class="space-y-3">
+            <input type="hidden" id="admSrvEditMode" value="NEW" />
+            <div class="grid grid-cols-2 gap-2.5">
+              <input type="text" id="admSrvCodigo" required placeholder="Código (ej. SRV-05)"
+                class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono uppercase" />
+              <input type="number" step="0.5" min="1" id="admSrvTarifa" required placeholder="Tarifa (€)"
+                class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            </div>
+            <input type="text" id="admSrvNombre" required placeholder="Nombre del servicio"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            <input type="text" id="admSrvDesc" required placeholder="Descripción breve (1 línea)"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            <div class="grid grid-cols-2 gap-2.5 items-center">
+              <input type="number" step="5" min="10" id="admSrvDuracion" required value="30" placeholder="Minutos"
+                class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              <label class="flex items-center gap-1.5 text-xs text-slate-700">
+                <input type="checkbox" id="admSrvEquip" class="rounded text-medical-600" />
+                <span>Sala diagnóstica especial</span>
+              </label>
+            </div>
+            <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold transition">
+              Guardar borrador
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- 4.2 Guías y FAQ -->
+      <div id="atab-contenidos" class="adm-panel hidden view-fade grid lg:grid-cols-2 gap-5 items-start">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+          <h3 class="text-sm font-bold text-navy-900">Guías de Salud Visual</h3>
+          <form id="formAdminSeccion" class="space-y-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+            <div class="grid grid-cols-2 gap-2">
+              <input type="text" id="admSecTitulo" required placeholder="Título de la guía" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
+              <input type="text" id="admSecSlug" required placeholder="/salud/ojo-seco" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-mono bg-white" />
+            </div>
+            <input type="text" id="admSecCuerpo" required placeholder="Consejo clínico resumido..." class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
+            <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-navy-900 text-white text-xs font-semibold">Guardar Borrador</button>
+          </form>
+          <div id="adminSeccionesList" class="space-y-2.5"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+          <h3 class="text-sm font-bold text-navy-900">Preguntas Frecuentes (FAQ)</h3>
+          <form id="formAdminFaq" class="space-y-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+            <input type="text" id="admFaqPregunta" required placeholder="Pregunta frecuente" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
+            <input type="text" id="admFaqRespuesta" required placeholder="Respuesta breve" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
+            <div class="flex gap-2">
+              <select id="admFaqCat" class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+                <option value="Cita Previa">Cita Previa</option>
+                <option value="Contactología">Contactología</option>
+                <option value="Tarifas y Seguros">Tarifas y Seguros</option>
+                <option value="Cirugía">Cirugía</option>
+              </select>
+              <input type="number" min="1" id="admFaqOrden" value="5" required class="w-16 px-2 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
+              <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-navy-900 text-white text-xs font-semibold">Añadir</button>
+            </div>
+          </form>
+          <div id="adminFaqList" class="space-y-2 max-h-80 overflow-y-auto"></div>
+        </div>
+      </div>
+
+      <!-- 4.3 Peticiones del Equipo Médico -->
+      <div id="atab-peticiones" class="adm-panel hidden view-fade bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+        <h3 class="text-sm font-bold text-navy-900">Solicitudes de Cambio del Equipo Médico</h3>
+        <div id="listaPeticionesCambioWeb" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL RECEPCIÓN: CONFIRMAR HORA / REPROGRAMAR                           -->
+  <!-- ======================================================================= -->
+  <div id="modalAsignarFranja" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4 view-fade">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="modalFranjaTitulo" class="text-base font-bold text-navy-900">Asignar Hora y Gabinete</h3>
+        <button type="button" onclick="cerrarModalFranja()" class="text-slate-400 hover:text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="modalFranjaResumenCita" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1 text-slate-700"></div>
+
+      <form id="formConfirmarOReprogramar" class="space-y-3.5">
+        <input type="hidden" id="modalTargetCodigoCita" />
+        <input type="hidden" id="modalTargetOperacion" />
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Franja horaria *</label>
+          <select id="modalSelectFranjaLibre" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"></select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Medio de aviso al paciente *</label>
+          <select id="modalSelectMedioNotif" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+            <option value="Correo electrónico">Correo electrónico</option>
+            <option value="SMS">SMS</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Observaciones / Motivo</label>
+          <input type="text" id="modalInputObservaciones" placeholder="Ej. Acordado con el paciente"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="cerrarModalFranja()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-medical-600 hover:bg-medical-700 text-white text-xs font-semibold">Confirmar y Notificar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL RECEPCIÓN: NUEVA CITA TELEFÓNICA / PRESENCIAL                     -->
+  <!-- ======================================================================= -->
+  <div id="modalNuevaCitaDirecta" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4 view-fade">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-bold text-navy-900">Nueva Cita Telefónica / Presencial</h3>
+        <button type="button" onclick="cerrarModalNuevaCitaDirecta()" class="text-slate-400 hover:text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="formNuevaCitaDirecta" class="space-y-3">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Canal *</label>
+            <select id="dirCanal" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+              <option value="TELEFONICO">Telefónico</option>
+              <option value="PRESENCIAL">Presencial</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">DNI *</label>
+            <input type="text" id="dirDni" required placeholder="29884112L" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono uppercase" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <input type="text" id="dirNombre" required placeholder="Nombre *" class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          <input type="text" id="dirApellidos" required placeholder="Apellidos *" class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <input type="date" id="dirFechaNac" required class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          <input type="tel" id="dirTelefono" required placeholder="Teléfono *" class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+        </div>
+
+        <select id="dirServicio" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"></select>
+        <select id="dirFranjaLibre" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"></select>
+
+        <label class="flex items-center gap-2 text-xs text-slate-600">
+          <input type="checkbox" required checked class="rounded text-medical-600" />
+          <span>El paciente acepta la política de privacidad (RGPD)</span>
+        </label>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="cerrarModalNuevaCitaDirecta()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-medical-600 hover:bg-medical-700 text-white text-xs font-semibold">Registrar Cita Confirmada</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- LÓGICA INTERACTIVA DEL PROTOTIPO                                        -->
+  <!-- ======================================================================= -->
+  <script>
+    // Respaldo vectorial oftalmológico (OCT Retiniano)
+    function renderOphthalmicFallbackSVG(container, label = 'Diagnóstico Ocular OCT 3D') {
+      if (!container) return;
+      container.innerHTML = `
+        <div class="w-full h-full bg-gradient-to-br from-navy-950 via-navy-900 to-cerulean-700 flex flex-col items-center justify-center p-4 text-white">
+          <svg viewBox="0 0 240 100" class="w-40 h-20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20 50C45 18 80 8 120 8C160 8 195 18 220 50C195 82 160 92 120 92C80 92 45 82 20 50Z" stroke="#5EEAD4" stroke-width="2.2"/>
+            <circle cx="120" cy="50" r="22" stroke="#38BDF8" stroke-width="1.8" stroke-dasharray="4 3"/>
+            <circle cx="120" cy="50" r="10" fill="#0D9488" fill-opacity="0.5" stroke="#FFFFFF" stroke-width="1.8"/>
+          </svg>
+          <span class="text-[10px] font-semibold tracking-wider uppercase text-teal-200 mt-1">${label}</span>
+        </div>
+      `;
+    }
+
+    // Escapado seguro para insertar texto dinámico en el DOM
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // =========================================================================
+    // ESTADO GLOBAL DEL PROTOTIPO (ENTIDADES EXACTAS DEL MODELO CONCEPTUAL)
+    // =========================================================================
+    // Día laborable n-ésimo a partir de hoy (0 = hoy, o el lunes si es fin de semana)
+    function dia(n) {
+      const d = new Date();
+      while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1);
+      while (n > 0) { d.setDate(d.getDate() + 1); if (d.getDay() !== 0 && d.getDay() !== 6) n--; }
+      const p = x => String(x).padStart(2, '0');
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+    }
+
+    const p2 = x => String(x).padStart(2, '0');
+    const hoy = `${new Date().getFullYear()}-${p2(new Date().getMonth() + 1)}-${p2(new Date().getDate())}`;
+
+    const state = {
+      profesionales: [
+        {
+          id: 'PROF-01',
+          numColegiado: '35/14892',
+          nombre: 'Dr. Antonio Díaz',
+          especialidad: 'Director Médico · Oftalmología y Cirugía',
+          resumen: 'Especialista en segmento anterior, catarata y glaucoma.',
+          esResponsableClinico: true,
+          fotoUrl: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=700&q=80'
+        },
+        {
+          id: 'PROF-02',
+          numColegiado: '35/17420',
+          nombre: 'Dra. Elena Morales',
+          especialidad: 'Retina Médica y Diagnóstico OCT',
+          resumen: 'Especialista en mácula, retina y tomografía óptica.',
+          esResponsableClinico: false,
+          fotoUrl: 'https://images.unsplash.com/photo-1594824476967-48c8b964273f?auto=format&fit=crop&w=700&q=80'
+        },
+        {
+          id: 'PROF-03',
+          numColegiado: '35/9412',
+          nombre: 'D. Carlos Ruiz',
+          especialidad: 'Optometría y Contactología',
+          resumen: 'Graduación avanzada y adaptación de lentes de contacto.',
+          esResponsableClinico: false,
+          fotoUrl: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=700&q=80'
+        }
+      ],
+
+      gabinetes: [
+        {
+          codigoSala: 'GAB-01',
+          nombre: 'Gabinete 1 · Consulta Oftalmológica',
+          equipamientoDisponible: 'Lámpara de hendidura HD, tonómetro y optotipos.',
+          fotoUrl: 'https://images.unsplash.com/photo-1581595220892-b0739db3ba8c?auto=format&fit=crop&w=900&q=80'
+        },
+        {
+          codigoSala: 'GAB-02',
+          nombre: 'Gabinete 2 · Optometría y Contactología',
+          equipamientoDisponible: 'Foróptero digital, queratómetro y set de lentillas.',
+          fotoUrl: 'https://images.unsplash.com/photo-1574258495973-f010dfbb5371?auto=format&fit=crop&w=900&q=80'
+        },
+        {
+          codigoSala: 'GAB-03',
+          nombre: 'Gabinete 3 · Diagnóstico Láser y OCT',
+          equipamientoDisponible: 'Tomógrafo OCT 3D retiniano, campímetro y láser YAG.',
+          fotoUrl: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=900&q=80'
+        }
+      ],
+
+      servicios: [
+        {
+          codigo: 'SRV-01',
+          nombre: 'Consulta Oftalmológica Integral',
+          descripcionPublica: 'Agudeza visual, tensión ocular y fondo de ojo.',
+          duracionEstimadaMin: 30,
+          tarifaBase: 75.00,
+          requiereEquipamientoEspecial: false,
+          estadoPublicacion: 'PUBLICADO',
+          fotoUrl: 'https://images.unsplash.com/photo-1581595220892-b0739db3ba8c?auto=format&fit=crop&w=900&q=80'
+        },
+        {
+          codigo: 'SRV-02',
+          nombre: 'Estudio de Retina y OCT 3D',
+          descripcionPublica: 'Tomografía macular y del nervio óptico de alta resolución.',
+          duracionEstimadaMin: 45,
+          tarifaBase: 110.00,
+          requiereEquipamientoEspecial: true,
+          estadoPublicacion: 'PUBLICADO',
+          fotoUrl: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=900&q=80'
+        },
+        {
+          codigo: 'SRV-03',
+          nombre: 'Optometría y Contactología',
+          descripcionPublica: 'Graduación visual y adaptación de lentes de contacto.',
+          duracionEstimadaMin: 30,
+          tarifaBase: 50.00,
+          requiereEquipamientoEspecial: false,
+          estadoPublicacion: 'PUBLICADO',
+          fotoUrl: 'https://images.unsplash.com/photo-1574258495973-f010dfbb5371?auto=format&fit=crop&w=900&q=80'
+        },
+        {
+          codigo: 'SRV-04',
+          nombre: 'Estudio Preoperatorio Refractivo',
+          descripcionPublica: 'Topografía corneal completa para cirugía láser.',
+          duracionEstimadaMin: 45,
+          tarifaBase: 95.00,
+          requiereEquipamientoEspecial: true,
+          estadoPublicacion: 'PENDIENTE_REVISION',
+          fotoUrl: 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=900&q=80'
+        }
+      ],
+
+      prestaciones: [
+        { profesionalId: 'PROF-01', servicioCodigo: 'SRV-01' },
+        { profesionalId: 'PROF-01', servicioCodigo: 'SRV-04' },
+        { profesionalId: 'PROF-02', servicioCodigo: 'SRV-02' },
+        { profesionalId: 'PROF-03', servicioCodigo: 'SRV-03' }
+      ],
+
+      seccionesInformativas: [
+        {
+          id: 'SEC-01',
+          titulo: 'Uso Seguro de Lentes de Contacto',
+          slugUrl: '/salud-visual/lentillas',
+          cuerpoTexto: 'Retire las lentillas 24 h antes de su revisión y utilice siempre solución estéril.',
+          estadoPublicacion: 'PUBLICADO'
+        },
+        {
+          id: 'SEC-02',
+          titulo: 'Preparación para Fondo de Ojo y OCT',
+          slugUrl: '/salud-visual/fondo-ojo',
+          cuerpoTexto: 'Las gotas dilatan la pupila durante 3 horas; acuda con gafas de sol.',
+          estadoPublicacion: 'PUBLICADO'
+        }
+      ],
+
+      faqs: [
+        {
+          id: 'FAQ-01',
+          pregunta: '¿Cómo se confirma mi cita web?',
+          respuesta: 'Recepción revisa su solicitud y le confirma la cita por correo o SMS.',
+          categoria: 'Cita Previa',
+          ordenVisualizacion: 1,
+          estadoPublicacion: 'PUBLICADO'
+        },
+        {
+          id: 'FAQ-02',
+          pregunta: '¿Debo ir sin lentillas a la consulta?',
+          respuesta: 'Sí, retírelas 24 horas antes para medir su graduación con exactitud.',
+          categoria: 'Contactología',
+          ordenVisualizacion: 2,
+          estadoPublicacion: 'PUBLICADO'
+        },
+        {
+          id: 'FAQ-03',
+          pregunta: '¿Cuáles son las tarifas de consulta?',
+          respuesta: 'Consulta general 75 €, Optometría 50 € y Estudio OCT 110 €.',
+          categoria: 'Tarifas y Seguros',
+          ordenVisualizacion: 3,
+          estadoPublicacion: 'PUBLICADO'
+        },
+        {
+          id: 'FAQ-04',
+          pregunta: '¿Qué incluye el estudio preoperatorio?',
+          respuesta: 'Topografía corneal y biometría ocular para valorar cirugía láser.',
+          categoria: 'Cirugía',
+          ordenVisualizacion: 4,
+          estadoPublicacion: 'PUBLICADO'
+        }
+      ],
+
+      pacientes: [
+        {
+          dni: '28451920K',
+          nombre: 'Laura',
+          apellidos: 'Méndez Navarro',
+          fechaNacimiento: '1991-05-14',
+          telefono: '644 812 930',
+          email: 'laura.mendez@correo.es'
+        },
+        {
+          dni: '30982145R',
+          nombre: 'Manuel',
+          apellidos: 'Romero Castillejo',
+          fechaNacimiento: '1978-11-02',
+          telefono: '928 31 45 12',
+          email: 'mromero@correo.es'
+        },
+        {
+          dni: '47510293J',
+          nombre: 'Sofía',
+          apellidos: 'Alba Benítez',
+          fechaNacimiento: '1998-02-23',
+          telefono: '678 120 445',
+          email: 'sofia.alba@correo.es'
+        }
+      ],
+
+      fichasClinicas: {
+        '28451920K': {
+          numHistoria: 'HC-2024-0142',
+          fechaApertura: '2024-03-18',
+          antecedentesOculares: 'Miopía bilateral (-3.25 OD / -3.50 OI). Usuaria de lentillas.',
+          alergias: 'Ninguna conocida',
+          consultas: [
+            {
+              fechaHoraAtencion: '2025-11-14 10:15',
+              agudezaVisualOD: 1.0,
+              agudezaVisualOI: 1.0,
+              pioOD: 13.5,
+              pioOI: 14.0,
+              diagnostico: 'Graduación estable y córnea sin alteraciones.',
+              tratamientoPrescrito: 'Lágrima artificial sin conservantes.',
+              facultativoNombre: 'Dr. Antonio Díaz'
+            }
+          ]
+        },
+        '30982145R': {
+          numHistoria: 'HC-2026-0389',
+          fechaApertura: '2026-11-12',
+          antecedentesOculares: 'Antecedente familiar de glaucoma.',
+          alergias: 'Cloruro de benzalconio',
+          consultas: []
+        }
+      },
+
+      franjasHorarias: [
+        { id: 'FRJ-01', fecha: hoy, horaInicio: '09:30', horaFin: '10:00', estado: 'OCUPADA', profesionalId: 'PROF-01', gabineteId: 'GAB-01' },
+        { id: 'FRJ-02', fecha: dia(2), horaInicio: '10:00', horaFin: '10:30', estado: 'OCUPADA', profesionalId: 'PROF-03', gabineteId: 'GAB-02' },
+        { id: 'FRJ-03', fecha: dia(2), horaInicio: '10:30', horaFin: '11:15', estado: 'OCUPADA', profesionalId: 'PROF-02', gabineteId: 'GAB-03' },
+        { id: 'FRJ-04', fecha: dia(3), horaInicio: '11:00', horaFin: '11:30', estado: 'OCUPADA', profesionalId: 'PROF-03', gabineteId: 'GAB-02' },
+        { id: 'FRJ-05', fecha: dia(1), horaInicio: '17:00', horaFin: '17:30', estado: 'DISPONIBLE', profesionalId: 'PROF-01', gabineteId: 'GAB-01' },
+        { id: 'FRJ-06', fecha: dia(2), horaInicio: '09:30', horaFin: '10:00', estado: 'DISPONIBLE', profesionalId: 'PROF-01', gabineteId: 'GAB-01' },
+        { id: 'FRJ-07', fecha: dia(2), horaInicio: '12:00', horaFin: '12:30', estado: 'DISPONIBLE', profesionalId: 'PROF-01', gabineteId: 'GAB-01' },
+        { id: 'FRJ-08', fecha: dia(3), horaInicio: '10:30', horaFin: '11:00', estado: 'DISPONIBLE', profesionalId: 'PROF-01', gabineteId: 'GAB-01' },
+        { id: 'FRJ-09', fecha: dia(4), horaInicio: '16:30', horaFin: '17:00', estado: 'DISPONIBLE', profesionalId: 'PROF-01', gabineteId: 'GAB-01' },
+        { id: 'FRJ-10', fecha: dia(2), horaInicio: '11:00', horaFin: '11:30', estado: 'DISPONIBLE', profesionalId: 'PROF-03', gabineteId: 'GAB-02' },
+        { id: 'FRJ-11', fecha: dia(4), horaInicio: '10:00', horaFin: '10:30', estado: 'DISPONIBLE', profesionalId: 'PROF-03', gabineteId: 'GAB-02' },
+        { id: 'FRJ-12', fecha: dia(3), horaInicio: '09:30', horaFin: '10:15', estado: 'DISPONIBLE', profesionalId: 'PROF-02', gabineteId: 'GAB-03' },
+        { id: 'FRJ-13', fecha: dia(4), horaInicio: '12:00', horaFin: '12:45', estado: 'DISPONIBLE', profesionalId: 'PROF-02', gabineteId: 'GAB-03' }
+      ],
+
+      // Bloqueos temporales de 5 minutos (RQF-002): { franjaId, caduca, propio }
+      bloqueos: [],
+
+      // Accesos a historias clínicas (RQI-015)
+      accesosFicha: [],
+
+      citas: [
+        {
+          codigoCita: 'CIT-2026-001',
+          fechaHoraSolicitud: '2026-11-10 10:15',
+          motivoBreve: 'Revisión anual y control de presión ocular.',
+          canalSolicitud: 'WEB',
+          estadoActual: 'CONFIRMADA',
+          pacienteDni: '28451920K',
+          servicioCodigo: 'SRV-01',
+          franjaId: 'FRJ-01',
+          citaOriginal: null,
+          citaNueva: null
+        },
+        {
+          codigoCita: 'CIT-2026-002',
+          fechaHoraSolicitud: '2026-11-11 16:20',
+          motivoBreve: 'Renovación de lentillas tóricas.',
+          canalSolicitud: 'TELEFONICO',
+          estadoActual: 'CONFIRMADA',
+          pacienteDni: '47510293J',
+          servicioCodigo: 'SRV-03',
+          franjaId: 'FRJ-02',
+          citaOriginal: null,
+          citaNueva: null
+        },
+        {
+          codigoCita: 'CIT-2026-003',
+          fechaHoraSolicitud: '2026-11-12 09:40',
+          motivoBreve: 'Prueba OCT preventiva.',
+          canalSolicitud: 'WEB',
+          estadoActual: 'PENDIENTE',
+          pacienteDni: '30982145R',
+          servicioCodigo: 'SRV-02',
+          franjaId: 'FRJ-03',
+          citaOriginal: null,
+          citaNueva: null
+        },
+        {
+          codigoCita: 'CIT-2026-004',
+          fechaHoraSolicitud: '2026-11-12 11:20',
+          motivoBreve: 'Sequedad con lentes de contacto.',
+          canalSolicitud: 'WEB',
+          estadoActual: 'PENDIENTE',
+          pacienteDni: '28451920K',
+          servicioCodigo: 'SRV-03',
+          franjaId: 'FRJ-04',
+          citaOriginal: null,
+          citaNueva: null
+        }
+      ],
+
+      cambiosEstado: [
+        { id: 'CEC-01', codigoCita: 'CIT-2026-001', fechaHoraCambio: '2026-11-10 11:05', estadoAnterior: 'Pendiente', estadoNuevo: 'Confirmada', observacionesRecepcion: 'Asignada sala GAB-01 con Dr. Antonio Díaz.' },
+        { id: 'CEC-02', codigoCita: 'CIT-2026-002', fechaHoraCambio: '2026-11-11 16:20', estadoAnterior: 'Inicio', estadoNuevo: 'Confirmada', observacionesRecepcion: 'Reserva telefónica directa en GAB-02.' }
+      ],
+
+      notificaciones: [
+        { id: 'NOT-01', codigoCita: 'CIT-2026-001', tipo: 'Confirmación de cita', medio: 'Correo electrónico', fechaHoraEnvio: '2026-11-10 11:05', entregada: true },
+        { id: 'NOT-02', codigoCita: 'CIT-2026-002', tipo: 'Confirmación de cita', medio: 'SMS', fechaHoraEnvio: '2026-11-11 16:21', entregada: true }
+      ],
+
+      peticionesCambioWeb: [
+        {
+          id: 'PCW-01',
+          fechaSolicitud: '2026-11-11 13:45',
+          solicitanteNombre: 'Dr. Antonio Díaz',
+          tipoContenido: 'Servicio / Tarifa',
+          descripcionCambio: 'Publicar servicio SRV-04 (Estudio Preoperatorio Refractivo · 95 €).',
+          estado: 'PENDIENTE'
+        }
+      ],
+
+      ui: {
+        activeRole: 'paciente',
+        faqCategoria: 'Todas',
+        recepcionTab: 'pendientes',
+        filtroAgenda: 'TODAS',
+        selectedDoctorId: 'PROF-01',
+        selectedCitaDoctor: 'CIT-2026-001',
+        adminTab: 'servicios'
+      }
+    };
+
+    function nowFormatted() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    const getPaciente = dni => state.pacientes.find(p => p.dni.toUpperCase() === dni.toUpperCase());
+    const getServicio = codigo => state.servicios.find(s => s.codigo === codigo);
+    const getDoctor = id => state.profesionales.find(p => p.id === id);
+    const getGabinete = cod => state.gabinetes.find(g => g.codigoSala === cod);
+    const getFranja = id => state.franjasHorarias.find(f => f.id === id);
+
+    function renderEstadoCitaBadge(estado) {
+      const labels = {
+        PENDIENTE: ['Pendiente', 'bg-amber-50 text-amber-800 border-amber-200'],
+        CONFIRMADA: ['Confirmada', 'bg-emerald-50 text-emerald-800 border-emerald-200'],
+        REPROGRAMADA: ['Reprogramada', 'bg-indigo-50 text-indigo-800 border-indigo-200'],
+        ATENDIDA: ['Atendida', 'bg-sky-50 text-sky-800 border-sky-200'],
+        CANCELADA: ['Cancelada', 'bg-rose-50 text-rose-800 border-rose-200'],
+        NO_PRESENTADA: ['No presentada', 'bg-orange-50 text-orange-800 border-orange-200']
+      };
+      const [txt, cls] = labels[estado] || [estado, 'bg-slate-100 text-slate-700 border-slate-200'];
+      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${cls}">${txt}</span>`;
+    }
+
+    function renderEstadoPubBadge(estado) {
+      const labels = {
+        PUBLICADO: ['Publicado', 'bg-emerald-50 text-emerald-800 border-emerald-200'],
+        PENDIENTE_REVISION: ['Pendiente de validación', 'bg-amber-50 text-amber-800 border-amber-200'],
+        BORRADOR: ['Borrador', 'bg-slate-100 text-slate-700 border-slate-200']
+      };
+      const [txt, cls] = labels[estado] || [estado, ''];
+      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${cls}">${txt}</span>`;
+    }
+
+    function showToast(title, detail = '', variant = 'success') {
+      const container = document.getElementById('toastContainer');
+      const palette = {
+        success: 'bg-navy-900 text-white border-teal-500/40',
+        warning: 'bg-amber-950 text-amber-50 border-amber-500/40',
+        error: 'bg-rose-950 text-rose-50 border-rose-500/40'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto rounded-xl border p-3.5 shadow-xl flex items-start gap-2.5 view-fade ${palette[variant]}`;
+      toast.innerHTML = `
+        <i data-lucide="${variant === 'error' ? 'alert-triangle' : 'check-circle-2'}" class="w-4 h-4 text-teal-300 shrink-0 mt-0.5"></i>
+        <div class="text-xs">
+          <p class="font-bold">${escapeHtml(title)}</p>
+          ${detail ? `<p class="opacity-85 mt-0.5">${escapeHtml(detail)}</p>` : ''}
+        </div>
+      `;
+      container.appendChild(toast);
+      lucide.createIcons();
+      setTimeout(() => toast.remove(), 4000);
+    }
+
+    function updateGlobalBadges() {
+      const pendientes = state.citas.filter(c => c.estadoActual === 'PENDIENTE').length;
+      document.getElementById('navBadgePendientes').textContent = pendientes;
+      document.getElementById('tabBadgePendientes').textContent = pendientes;
+
+      const pendVal =
+        state.servicios.filter(s => s.estadoPublicacion === 'PENDIENTE_REVISION').length +
+        state.seccionesInformativas.filter(s => s.estadoPublicacion === 'PENDIENTE_REVISION').length +
+        state.faqs.filter(f => f.estadoPublicacion === 'PENDIENTE_REVISION').length;
+      document.getElementById('navBadgeValidacion').textContent = pendVal;
+
+      const petPend = state.peticionesCambioWeb.filter(p => p.estado === 'PENDIENTE').length;
+      document.getElementById('badgePeticionesAdmin').textContent = petPend;
+    }
+
+    function switchRole(role) {
+      state.ui.activeRole = role;
+      document.querySelectorAll('.role-view').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`view-${role}`).classList.remove('hidden');
+
+      document.querySelectorAll('.role-tab').forEach(btn => {
+        btn.className = btn.dataset.role === role
+          ? 'role-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-medical-600 text-white'
+          : 'role-tab px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-white/10';
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      updateGlobalBadges();
+      if (role === 'paciente') renderAllPaciente();
+      if (role === 'recepcion') renderAllRecepcion();
+      if (role === 'doctor') {
+        renderAllDoctor();
+        const primeraCita = state.citas.find(c => (c.estadoActual === 'CONFIRMADA' || c.estadoActual === 'ATENDIDA') && c.franjaId);
+        if (primeraCita) seleccionarCitaDoctor(state.ui.selectedCitaDoctor || primeraCita.codigoCita);
+      }
+      if (role === 'admin') renderAllAdmin();
+      lucide.createIcons();
+    }
+
+    // -------------------------------------------------------------------------
+    // VISTA 1: PACIENTE
+    // -------------------------------------------------------------------------
+    function renderAllPaciente() {
+      const serviciosPublicados = state.servicios.filter(s => s.estadoPublicacion === 'PUBLICADO');
+      const selServicio = document.getElementById('selectPacServicio');
+      const prevVal = selServicio.value;
+      selServicio.innerHTML = serviciosPublicados.map(s =>
+        `<option value="${s.codigo}">${s.nombre} (${s.duracionEstimadaMin} min · ${s.tarifaBase.toFixed(0)} €)</option>`
+      ).join('');
+      if (prevVal && serviciosPublicados.some(s => s.codigo === prevVal)) selServicio.value = prevVal;
+
+      document.getElementById('catalogoServiciosGrid').innerHTML = serviciosPublicados.map(s => `
+        <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs hover:shadow-md transition flex flex-col justify-between group">
+          <div>
+            <div class="relative h-40 bg-navy-900 overflow-hidden">
+              <img src="${s.fotoUrl}"
+                onerror="renderOphthalmicFallbackSVG(this.parentElement, '${escapeHtml(s.nombre)}');"
+                alt="${escapeHtml(s.nombre)}"
+                class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+              <div class="absolute inset-0 bg-gradient-to-t from-navy-950/70 via-transparent to-transparent"></div>
+              <span class="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-navy-950/75 text-white">
+                ${s.duracionEstimadaMin} min
+              </span>
+              <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg text-xs font-extrabold bg-white text-navy-900">
+                ${s.tarifaBase.toFixed(0)} €
+              </span>
+            </div>
+            <div class="p-5 space-y-1.5">
+              <h3 class="text-base font-bold text-navy-900">${escapeHtml(s.nombre)}</h3>
+              <p class="text-xs text-slate-600">${escapeHtml(s.descripcionPublica)}</p>
+            </div>
+          </div>
+          <div class="px-5 pb-5">
+            <button type="button" onclick="preseleccionarServicioYSolicitar('${s.codigo}')"
+              class="w-full py-2 px-4 rounded-xl bg-slate-100 hover:bg-medical-600 hover:text-white text-navy-900 text-xs font-semibold transition flex items-center justify-center gap-1.5">
+              <span>Pedir cita</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </article>
+      `).join('');
+
+      document.getElementById('cuadroMedicoGrid').innerHTML = state.profesionales.map(doc => `
+        <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs">
+          <div class="relative h-52 bg-slate-200 overflow-hidden">
+            <img src="${doc.fotoUrl}"
+              onerror="this.onerror=null;this.src='https://placehold.co/700x500/0F2942/FFFFFF?text=${encodeURIComponent(doc.nombre)}';"
+              alt="${escapeHtml(doc.nombre)}" class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-gradient-to-t from-navy-950/80 via-transparent to-transparent"></div>
+            <div class="absolute bottom-3 left-4 right-4 text-white">
+              <span class="text-[10px] font-mono text-teal-300">Col. ${doc.numColegiado}</span>
+              <h3 class="text-base font-bold leading-tight">${escapeHtml(doc.nombre)}</h3>
+              <p class="text-[11px] text-slate-200">${escapeHtml(doc.especialidad)}</p>
+            </div>
+          </div>
+          <div class="p-4 text-xs text-slate-600">
+            ${escapeHtml(doc.resumen)}
+          </div>
+        </article>
+      `).join('');
+
+      document.getElementById('instalacionesGrid').innerHTML = state.gabinetes.map(g => `
+        <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs group">
+          <div class="relative h-44 bg-navy-900 overflow-hidden">
+            <img src="${g.fotoUrl}"
+              onerror="renderOphthalmicFallbackSVG(this.parentElement, '${escapeHtml(g.nombre)}');"
+              alt="${escapeHtml(g.nombre)}"
+              class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+            <div class="absolute inset-0 bg-gradient-to-t from-navy-950/65 via-transparent to-transparent"></div>
+            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-navy-900/90 text-white">
+              ${g.codigoSala}
+            </span>
+          </div>
+          <div class="p-4 space-y-1">
+            <h3 class="text-sm font-bold text-navy-900">${escapeHtml(g.nombre)}</h3>
+            <p class="text-xs text-slate-600">${escapeHtml(g.equipamientoDisponible)}</p>
+          </div>
+        </article>
+      `).join('');
+
+      const seccionesPub = state.seccionesInformativas.filter(sec => sec.estadoPublicacion === 'PUBLICADO');
+      document.getElementById('seccionesInformativasContainer').innerHTML = seccionesPub.map(sec => `
+        <article class="bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-1">
+          <h3 class="text-sm font-bold text-navy-900">${escapeHtml(sec.titulo)}</h3>
+          <p class="text-xs text-slate-600">${escapeHtml(sec.cuerpoTexto)}</p>
+        </article>
+      `).join('');
+
+      renderFranjasPaciente();
+      renderPacienteFaq();
+      renderPacienteMisCitas();
+    }
+
+    function preseleccionarServicioYSolicitar(codigoServicio) {
+      document.getElementById('selectPacServicio').value = codigoServicio;
+      liberarBloqueoPropio();
+      renderFranjasPaciente();
+      document.getElementById('solicitar-cita').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function autocompletarEjemploPaciente() {
+      document.getElementById('inputPacDni').value = '12345678Z';
+      document.getElementById('inputPacNombre').value = 'Marta';
+      document.getElementById('inputPacApellidos').value = 'Suárez Peña';
+      document.getElementById('inputPacFechaNac').value = '1987-09-21';
+      document.getElementById('inputPacTelefono').value = '600 123 456';
+      document.getElementById('inputPacEmail').value = 'marta.suarez@correo.es';
+      document.getElementById('inputPacMotivo').value = 'Revisión anual de la vista.';
+      document.getElementById('checkPacRgpd').checked = true;
+      showToast('Datos de prueba cargados');
+    }
+
+    document.getElementById('formSolicitarCitaWeb').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const dni = document.getElementById('inputPacDni').value.trim().toUpperCase();
+      const nombre = document.getElementById('inputPacNombre').value.trim();
+      const apellidos = document.getElementById('inputPacApellidos').value.trim();
+      const fechaNacimiento = document.getElementById('inputPacFechaNac').value;
+      const telefono = document.getElementById('inputPacTelefono').value.trim();
+      const email = document.getElementById('inputPacEmail').value.trim();
+      const servicioCodigo = document.getElementById('selectPacServicio').value;
+      const motivoBreve = document.getElementById('inputPacMotivo').value.trim();
+      const now = nowFormatted();
+
+      if (!/^[XYZ\d]\d{7}[A-Z]$/.test(dni)) {
+        showToast('DNI o NIE no válido', 'Escriba 8 cifras y una letra, sin espacios.', 'error');
+        return;
+      }
+      const bloqueo = bloqueoPropio();
+      if (!bloqueo) {
+        showToast('Elija una franja horaria', 'Seleccione un día y una hora antes de enviar.', 'error');
+        return;
+      }
+
+      let pac = getPaciente(dni);
+      if (pac && (pac.nombre.toLowerCase() !== nombre.toLowerCase() || pac.apellidos.toLowerCase() !== apellidos.toLowerCase() || pac.fechaNacimiento !== fechaNacimiento)) {
+        liberarBloqueoPropio();
+        renderFranjasPaciente();
+        showToast('Los datos no coinciden con los registrados', 'Contacte con la clínica en el 928 26 23 11.', 'error');
+        return;
+      }
+
+      // REGN-004: como máximo 2 citas web activas por paciente
+      const activas = state.citas.filter(c => c.pacienteDni === dni && c.canalSolicitud === 'WEB' && esActivaEstado(c.estadoActual));
+      if (activas.length >= 2) {
+        liberarBloqueoPropio();
+        renderFranjasPaciente();
+        showToast('Ya tiene 2 citas web activas', 'Para pedir otra, llame al 928 26 23 11.', 'error');
+        return;
+      }
+
+      if (!pac) {
+        pac = { dni, nombre, apellidos, fechaNacimiento, telefono, email };
+        state.pacientes.push(pac);
+      } else {
+        Object.assign(pac, { telefono, email });
+      }
+
+      const franja = getFranja(bloqueo.franjaId);
+      franja.estado = 'OCUPADA';
+      state.bloqueos = state.bloqueos.filter(b => !b.propio);
+
+      const codigoCita = `CIT-2026-${String(state.citas.length + 1).padStart(3, '0')}`;
+      state.citas.unshift({
+        codigoCita,
+        fechaHoraSolicitud: now,
+        motivoBreve: motivoBreve || 'Consulta general.',
+        canalSolicitud: 'WEB',
+        estadoActual: 'PENDIENTE',
+        pacienteDni: dni,
+        servicioCodigo,
+        franjaId: franja.id,
+        citaOriginal: null,
+        citaNueva: null
+      });
+
+      state.cambiosEstado.unshift({
+        id: `CEC-${String(state.cambiosEstado.length + 1).padStart(2, '0')}`,
+        codigoCita,
+        fechaHoraCambio: now,
+        estadoAnterior: 'Inicio',
+        estadoNuevo: 'Pendiente',
+        observacionesRecepcion: 'Solicitud recibida desde la web.'
+      });
+
+      state.notificaciones.unshift({
+        id: `NOT-${String(state.notificaciones.length + 1).padStart(2, '0')}`,
+        codigoCita,
+        tipo: 'Acuse de solicitud',
+        medio: 'Correo electrónico',
+        fechaHoraEnvio: now,
+        entregada: true
+      });
+
+      updateGlobalBadges();
+      const srv = getServicio(servicioCodigo);
+      document.getElementById('resCodigo').textContent = codigoCita;
+      document.getElementById('resFechaHora').textContent = now;
+      document.getElementById('resServicio').textContent = `${srv.nombre} · ${textoFranja(franja)}`;
+      document.getElementById('tarjetaResguardoCita').classList.remove('hidden');
+      document.getElementById('misCitasDniInput').value = dni;
+      document.getElementById('misCitasCodInput').value = codigoCita;
+      this.reset();
+      renderFranjasPaciente();
+      renderPacienteMisCitas();
+      showToast(`Solicitud ${codigoCita} enviada`, 'Acuse enviado por correo electrónico.');
+    });
+
+    function setFaqCategoria(cat) {
+      state.ui.faqCategoria = cat;
+      document.querySelectorAll('.faq-cat-pill').forEach(btn => {
+        btn.className = btn.dataset.fcat === cat
+          ? 'faq-cat-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-navy-900 text-white'
+          : 'faq-cat-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700';
+      });
+      renderPacienteFaq();
+    }
+
+    function renderPacienteFaq() {
+      const q = (document.getElementById('faqSearchInput')?.value || '').toLowerCase().trim();
+      const cat = state.ui.faqCategoria;
+      const list = state.faqs
+        .filter(f => f.estadoPublicacion === 'PUBLICADO')
+        .filter(f => cat === 'Todas' || f.categoria === cat)
+        .filter(f => !q || f.pregunta.toLowerCase().includes(q) || f.respuesta.toLowerCase().includes(q))
+        .sort((a, b) => a.ordenVisualizacion - b.ordenVisualizacion);
+
+      const container = document.getElementById('faqAccordionList');
+      if (list.length === 0) {
+        container.innerHTML = `<div class="p-4 rounded-xl bg-slate-50 text-xs text-slate-500">Sin resultados. Puede consultar al Asistente 24h.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map((f, idx) => `
+        <details class="group bg-slate-50 rounded-xl border border-slate-200 overflow-hidden" ${idx === 0 ? 'open' : ''}>
+          <summary class="flex items-center justify-between gap-3 p-3.5 cursor-pointer list-none">
+            <span class="text-xs sm:text-sm font-bold text-navy-900">${escapeHtml(f.pregunta)}</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i>
+          </summary>
+          <div class="px-3.5 pb-3.5 text-xs text-slate-600 border-t border-slate-200/60 pt-2">
+            ${escapeHtml(f.respuesta)}
+          </div>
+        </details>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    // -------------------------------------------------------------------------
+    // SECCIÓN #mis-citas
+    // -------------------------------------------------------------------------
+    // ---------- Franjas, bloqueo temporal y alternativas (CU-001) ----------
+    const esActivaEstado = e => e === 'PENDIENTE' || e === 'CONFIRMADA';
+    const inicioFranja = f => new Date(`${f.fecha}T${f.horaInicio}:00`);
+    const minutosFranja = f => (new Date(`${f.fecha}T${f.horaFin}:00`) - inicioFranja(f)) / 60000;
+    const textoFranja = f => `${inicioFranja(f).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' })}, ${f.horaInicio}–${f.horaFin} · ${getDoctor(f.profesionalId).nombre}`;
+    const vigentes = () => (state.bloqueos = state.bloqueos.filter(b => b.caduca > Date.now()));
+    const bloqueada = id => vigentes().some(b => b.franjaId === id);
+    const bloqueoPropio = () => vigentes().find(b => b.propio);
+
+    // REGN-003 (antelación, sólo web) y REGN-006 (profesional y duración)
+    function franjasCompatibles(servicioCodigo, canal) {
+      const srv = getServicio(servicioCodigo);
+      if (!srv) return [];
+      const ahora = Date.now();
+      return state.franjasHorarias.filter(f => {
+        const ini = inicioFranja(f).getTime();
+        const enPlazo = canal === 'WEB' ? ini >= ahora + 2 * 3600e3 && ini <= ahora + 90 * 86400e3 : ini > ahora;
+        return f.estado === 'DISPONIBLE' && enPlazo && minutosFranja(f) >= srv.duracionEstimadaMin &&
+          state.prestaciones.some(p => p.profesionalId === f.profesionalId && p.servicioCodigo === servicioCodigo);
+      }).sort((a, b) => inicioFranja(a) - inicioFranja(b));
+    }
+
+    function liberarBloqueoPropio() {
+      state.bloqueos = state.bloqueos.filter(b => !b.propio);
+    }
+
+    function renderFranjasPaciente() {
+      const cod = document.getElementById('selectPacServicio').value;
+      const propio = bloqueoPropio();
+      const lista = franjasCompatibles(cod, 'WEB').filter(f => !bloqueada(f.id) || propio?.franjaId === f.id);
+      const alternativas = state.ui.alternativas || [];
+      const cont = document.getElementById('listaFranjasPaciente');
+      cont.innerHTML = lista.length === 0
+        ? '<p class="sm:col-span-2 p-3 rounded-xl bg-white border border-slate-200 text-xs text-slate-500">No hay franjas disponibles para este servicio. Llame al 928 26 23 11.</p>'
+        : lista.map(f => `
+          <button type="button" data-franja="${f.id}" onclick="elegirFranja('${f.id}')" aria-pressed="${propio?.franjaId === f.id}"
+            class="text-left px-3 py-2 rounded-xl border text-xs transition ${propio?.franjaId === f.id ? 'bg-medical-600 text-white border-medical-600 font-semibold' : alternativas.includes(f.id) ? 'bg-amber-50 border-amber-300 text-navy-900' : 'bg-white border-slate-300 hover:border-medical-600 text-navy-900'}">
+            ${escapeHtml(textoFranja(f))}${alternativas.includes(f.id) ? ' <strong>· Alternativa</strong>' : ''}
+          </button>`).join('');
+      pintarBloqueo();
+    }
+
+    function pintarBloqueo() {
+      const aviso = document.getElementById('avisoBloqueo');
+      const b = bloqueoPropio();
+      aviso.classList.toggle('hidden', !b);
+      if (!b) return;
+      const s = Math.max(0, Math.round((b.caduca - Date.now()) / 1000));
+      aviso.innerHTML = `<span>Le guardamos esta franja durante <strong class="font-mono">${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}</strong></span>
+        <button type="button" onclick="simularOcupacion()" class="underline text-teal-800">Simular que otro paciente se adelanta</button>`;
+    }
+
+    function elegirFranja(id) {
+      const f = getFranja(id);
+      if (f.estado !== 'DISPONIBLE' || vigentes().some(b => b.franjaId === id && !b.propio)) return proponerAlternativas(f);
+      liberarBloqueoPropio();
+      state.bloqueos.push({ franjaId: id, caduca: Date.now() + 5 * 60000, propio: true });
+      state.ui.alternativas = [];
+      renderFranjasPaciente();
+    }
+
+    // RQF-001: tres franjas más próximas, primero las del mismo profesional
+    function proponerAlternativas(f) {
+      const cod = document.getElementById('selectPacServicio').value;
+      const dist = x => Math.abs(inicioFranja(x) - inicioFranja(f));
+      state.ui.alternativas = franjasCompatibles(cod, 'WEB').filter(x => x.id !== f.id && !bloqueada(x.id))
+        .sort((a, b) => (b.profesionalId === f.profesionalId) - (a.profesionalId === f.profesionalId) || dist(a) - dist(b))
+        .slice(0, 3).map(x => x.id);
+      renderFranjasPaciente();
+      showToast('Esa franja acaba de ocuparse', 'Le proponemos las alternativas más próximas.', 'warning');
+    }
+
+    function simularOcupacion() {
+      const b = bloqueoPropio();
+      if (!b) return;
+      b.propio = false;
+      proponerAlternativas(getFranja(b.franjaId));
+    }
+
+    setInterval(() => {
+      const habia = state.ui.conBloqueo;
+      state.ui.conBloqueo = !!bloqueoPropio();
+      if (habia && !state.ui.conBloqueo && state.ui.caducaEn && Date.now() >= state.ui.caducaEn) {
+        renderFranjasPaciente();
+        showToast('La reserva de la franja ha caducado', 'Vuelva a elegir una franja.', 'warning');
+      }
+      state.ui.caducaEn = bloqueoPropio()?.caduca;
+      pintarBloqueo();
+    }, 1000);
+
+    document.getElementById('selectPacServicio').addEventListener('change', () => {
+      liberarBloqueoPropio();
+      state.ui.alternativas = [];
+      renderFranjasPaciente();
+    });
+
+    // Genera una tarjeta de cita reutilizable para citas activas y pasadas
+    function buildPacienteCitaCard(c) {
+      const srv = getServicio(c.servicioCodigo);
+      const franja = c.franjaId ? getFranja(c.franjaId) : null;
+      const doc = franja ? getDoctor(franja.profesionalId) : null;
+      const gab = franja ? getGabinete(franja.gabineteId) : null;
+      const notifs = state.notificaciones.filter(n => n.codigoCita === c.codigoCita);
+      const esActiva = c.estadoActual === 'PENDIENTE' || c.estadoActual === 'CONFIRMADA';
+
+      return `
+        <div class="rounded-xl border border-slate-200 p-4 ${esActiva ? 'bg-slate-50/60' : 'bg-slate-50/40'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1 text-xs">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-mono font-bold text-navy-900">${c.codigoCita}</span>
+              ${renderEstadoCitaBadge(c.estadoActual)}
+              <span class="text-slate-400">· ${escapeHtml(srv?.nombre || c.servicioCodigo)}</span>
+            </div>
+            <p class="text-slate-700 font-medium">
+              ${franja
+                ? `${franja.fecha} (${franja.horaInicio}–${franja.horaFin}) · ${escapeHtml(doc?.nombre || '')} · ${gab?.codigoSala}`
+                : 'Pendiente de asignación de día y hora por recepción'}
+            </p>
+            ${notifs.map(n => `<p class="text-[11px] text-slate-500">${n.fechaHoraEnvio} · ${escapeHtml(n.tipo)} (${escapeHtml(n.medio)})</p>`).join('')}
+          </div>
+
+          ${esActiva ? `
+            <button type="button" onclick="cancelarCitaPaciente('${c.codigoCita}')"
+              class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold shrink-0 self-start sm:self-center">
+              Cancelar cita
+            </button>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderPacienteMisCitas() {
+      const dni = (document.getElementById('misCitasDniInput')?.value || '').trim().toUpperCase();
+      const cod = (document.getElementById('misCitasCodInput')?.value || '').trim().toUpperCase();
+      const container = document.getElementById('misCitasResultados');
+
+      // El código debe pertenecer a ese DNI; si no, no se revela nada más
+      const identificado = state.citas.some(c => c.pacienteDni.toUpperCase() === dni && c.codigoCita.toUpperCase() === cod);
+      const misCitas = identificado ? state.citas.filter(c => c.pacienteDni.toUpperCase() === dni) : [];
+
+      if (misCitas.length === 0) {
+        container.innerHTML = `<div class="p-5 rounded-xl bg-slate-50 text-center text-xs text-slate-500">Datos no encontrados. Compruebe el DNI o NIE y el código de la cita.</div>`;
+      } else {
+        const activas = misCitas.filter(c => c.estadoActual === 'PENDIENTE' || c.estadoActual === 'CONFIRMADA');
+        const pasadas = misCitas.filter(c => c.estadoActual === 'ATENDIDA' || c.estadoActual === 'REPROGRAMADA' || c.estadoActual === 'CANCELADA' || c.estadoActual === 'NO_PRESENTADA');
+
+        let html = '';
+
+        if (activas.length > 0) {
+          html += `
+            <div class="space-y-2.5">
+              <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Citas activas y pendientes</h3>
+              <div class="space-y-2.5">
+                ${activas.map(buildPacienteCitaCard).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        if (pasadas.length > 0) {
+          html += `
+            <div class="space-y-2.5 ${activas.length > 0 ? 'pt-3 border-t border-slate-100' : ''}">
+              <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Citas pasadas y canceladas</h3>
+              <div class="space-y-2.5">
+                ${pasadas.map(buildPacienteCitaCard).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        container.innerHTML = html;
+      }
+
+    }
+
+    function cancelarCitaPaciente(codigoCita) {
+      const cita = state.citas.find(c => c.codigoCita === codigoCita);
+      if (!cita) return;
+      const franjaCita = cita.franjaId ? getFranja(cita.franjaId) : null;
+      // REGN-005: cancelación online hasta 24 horas antes
+      if (franjaCita && inicioFranja(franjaCita) - Date.now() < 24 * 3600e3) {
+        showToast('Faltan menos de 24 horas', 'Para cancelar esta cita, llame al 928 26 23 11.', 'error');
+        return;
+      }
+      if (!confirm(`¿Cancelar la cita ${codigoCita}${franjaCita ? ' (' + textoFranja(franjaCita) + ')' : ''}?`)) return;
+      const now = nowFormatted();
+      if (franjaCita) franjaCita.estado = 'DISPONIBLE';
+      const ant = cita.estadoActual === 'PENDIENTE' ? 'Pendiente' : 'Confirmada';
+      cita.estadoActual = 'CANCELADA';
+
+      state.cambiosEstado.unshift({
+        id: `CEC-${String(state.cambiosEstado.length + 1).padStart(2, '0')}`,
+        codigoCita,
+        fechaHoraCambio: now,
+        estadoAnterior: ant,
+        estadoNuevo: 'Cancelada',
+        observacionesRecepcion: 'Cancelación solicitada por el paciente desde el portal web.'
+      });
+
+      state.notificaciones.unshift({
+        id: `NOT-${String(state.notificaciones.length + 1).padStart(2, '0')}`,
+        codigoCita,
+        tipo: 'Cancelación de cita',
+        medio: 'Correo electrónico',
+        fechaHoraEnvio: now,
+        entregada: true
+      });
+
+      updateGlobalBadges();
+      renderFranjasPaciente();
+      renderPacienteMisCitas();
+      showToast(`Cita ${codigoCita} cancelada`, 'Le hemos enviado un aviso por correo.', 'warning');
+    }
+
+    // Permitir consultar pulsando Enter en los campos de DNI o Código
+    ['misCitasDniInput', 'misCitasCodInput'].forEach(inputId => {
+      document.getElementById(inputId).addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          renderPacienteMisCitas();
+        }
+      });
+    });
+
+    // Asistente Virtual 24h (CU-23)
+    function toggleChatWidget(force) {
+      const panel = document.getElementById('chatWidgetPanel');
+      const show = typeof force === 'boolean' ? force : panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !show);
+      lucide.createIcons();
+    }
+
+    // Sólo responde con contenido PUBLICADO (REGN-013)
+    function askAssistant(pregunta) {
+      const limpiar = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const q = limpiar(pregunta);
+      const pub = x => x.estadoPublicacion === 'PUBLICADO';
+      let texto, origen = '', cita = /cita|reserva|hora/.test(q);
+      if (/dolor|duele|perdida|no veo|veo mal|borros|rojo|sangr|golpe|cuerpo extrano|destello|sintoma|picor|infecc/.test(q)) {
+        texto = 'No puedo dar consejo médico. Si ha perdido visión de golpe, tiene el ojo rojo con dolor o un cuerpo extraño, acuda a urgencias o llame al 928 26 23 11. En otro caso, puede pedir cita.';
+        cita = true;
+      } else if (/tarifa|precio|cuesta|cuanto|coste/.test(q)) {
+        texto = state.servicios.filter(pub).map(s => `${s.nombre}: ${s.tarifaBase.toFixed(0)} €`).join(' · ');
+        origen = 'Especialidades|especialidades';
+      } else {
+        const fuentes = [
+          ...state.faqs.filter(pub).map(f => ({ t: f.pregunta, r: f.respuesta, o: 'Preguntas frecuentes|faq' })),
+          ...state.seccionesInformativas.filter(pub).map(s => ({ t: s.titulo, r: s.cuerpoTexto, o: 'Salud visual|faq' })),
+          ...state.servicios.filter(pub).map(s => ({ t: s.nombre, r: `${s.descripcionPublica} Dura ${s.duracionEstimadaMin} minutos.`, o: 'Especialidades|especialidades' }))
+        ];
+        const raiz = p => p.replace(/s$/, '').slice(0, 6);
+        const palabras = q.split(/[^a-z0-9]+/).filter(p => p.length > 3 && !/^(para|como|cual|cuando|donde|este|esta|tien\w*|puedo|puede|hacer|desde|antes|sobre|quiero|algun\w*|hay)$/.test(p)).map(raiz);
+        const mejor = fuentes.map(f => ({ ...f, n: palabras.filter(p => limpiar(f.t + ' ' + f.r).includes(p)).length + palabras.filter(p => limpiar(f.t).includes(p)).length }))
+          .sort((a, b) => b.n - a.n)[0];
+        if (mejor && mejor.n > 0) { texto = mejor.r; origen = mejor.o; }
+        else { texto = 'No he encontrado esa información en la web. Puede llamar al 928 26 23 11 o pedir cita.'; cita = true; }
+      }
+      const [nombre, ancla] = origen.split('|');
+      const box = document.getElementById('chatMessages');
+      box.innerHTML += `
+        <div class="bg-navy-900 text-white p-2.5 rounded-xl ml-6">${escapeHtml(pregunta)}</div>
+        <div class="bg-white p-2.5 rounded-xl border border-slate-200 text-slate-700 mr-6">${escapeHtml(texto)}
+          ${ancla ? `<a href="#${ancla}" class="block mt-1 text-cerulean-700 underline">Fuente: ${nombre}</a>` : ''}
+          ${cita ? '<a href="#solicitar-cita" class="block mt-1 text-medical-700 font-semibold underline">Pedir cita</a>' : ''}
+        </div>`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    document.getElementById('formAsistente').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const campo = document.getElementById('inputAsistente');
+      if (campo.value.trim()) askAssistant(campo.value.trim());
+      campo.value = '';
+    });
+
+    // -------------------------------------------------------------------------
+    // VISTA 2: RECEPCIÓN
+    // -------------------------------------------------------------------------
+    function switchRecepcionTab(tab) {
+      state.ui.recepcionTab = tab;
+      document.querySelectorAll('.rec-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`rtab-${tab}`).classList.remove('hidden');
+
+      document.querySelectorAll('.rec-tab').forEach(btn => {
+        btn.className = btn.dataset.rtab === tab
+          ? 'rec-tab px-3.5 py-2 rounded-xl text-xs font-semibold bg-navy-900 text-white flex items-center gap-1.5'
+          : 'rec-tab px-3.5 py-2 rounded-xl text-xs font-medium bg-white text-slate-600 border border-slate-200 flex items-center gap-1.5';
+      });
+      renderAllRecepcion();
+      lucide.createIcons();
+    }
+
+    function renderAllRecepcion() {
+      const pend = state.citas.filter(c => c.estadoActual === 'PENDIENTE');
+      const conf = state.citas.filter(c => c.estadoActual === 'CONFIRMADA');
+      const libres = state.franjasHorarias.filter(f => f.estado === 'DISPONIBLE');
+
+      document.getElementById('kpiRecPendientes').textContent = pend.length;
+      document.getElementById('kpiRecConfirmadas').textContent = conf.length;
+      document.getElementById('kpiRecFranjasLibres').textContent = libres.length;
+      document.getElementById('kpiRecNotificaciones').textContent = state.notificaciones.length;
+      updateGlobalBadges();
+
+      const pendContainer = document.getElementById('listaSolicitudesPendientes');
+      if (pend.length === 0) {
+        pendContainer.innerHTML = `<div class="md:col-span-2 bg-white rounded-xl border border-slate-200 p-8 text-center text-xs text-slate-500">No hay solicitudes web pendientes.</div>`;
+      } else {
+        pendContainer.innerHTML = pend.map(c => {
+          const pac = getPaciente(c.pacienteDni);
+          const srv = getServicio(c.servicioCodigo);
+          return `
+            <div class="bg-white rounded-2xl border border-amber-200 p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="font-mono font-bold text-sm text-navy-900">${c.codigoCita}</span>
+                <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-50 text-amber-800">Pendiente</span>
+              </div>
+              <div class="text-xs space-y-1">
+                <p class="font-bold text-navy-900 text-sm">${escapeHtml(pac?.nombre)} ${escapeHtml(pac?.apellidos)} (${c.pacienteDni})</p>
+                <p class="text-slate-500">${escapeHtml(pac?.telefono)} · ${escapeHtml(pac?.email)}</p>
+                <p class="text-medical-700 font-semibold">${escapeHtml(srv?.nombre)}</p>
+                <p class="text-navy-900"><strong>Franja solicitada:</strong> ${escapeHtml(textoFranja(getFranja(c.franjaId)))} · ${getFranja(c.franjaId).gabineteId}</p>
+                <p class="text-slate-500 italic">"${escapeHtml(c.motivoBreve)}"</p>
+              </div>
+              <div class="flex justify-end gap-2 pt-1">
+                <button type="button" onclick="rechazarSolicitudWebRecepcion('${c.codigoCita}')"
+                  class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold">
+                  Rechazar
+                </button>
+                <button type="button" onclick="abrirModalAsignarFranja('${c.codigoCita}', 'CONFIRMAR')"
+                  class="px-3.5 py-1.5 rounded-xl bg-medical-600 hover:bg-medical-700 text-white text-xs font-semibold">
+                  Confirmar
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const filtro = state.ui.filtroAgenda;
+      const filtradas = filtro === 'TODAS' ? state.citas : state.citas.filter(c => c.estadoActual === filtro);
+      document.getElementById('tablaAgendaCompleta').innerHTML = filtradas.map(c => {
+        const pac = getPaciente(c.pacienteDni);
+        const srv = getServicio(c.servicioCodigo);
+        const frj = c.franjaId ? getFranja(c.franjaId) : null;
+        const doc = frj ? getDoctor(frj.profesionalId) : null;
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3 px-4">
+              <div class="font-mono font-bold text-xs text-navy-900">${c.codigoCita}</div>
+              <span class="text-[11px] text-slate-400">${c.canalSolicitud}</span>
+              ${c.citaOriginal ? `<div class="text-[10px] text-indigo-600">De: ${c.citaOriginal}</div>` : ''}
+              ${c.citaNueva ? `<div class="text-[10px] text-indigo-600">A: ${c.citaNueva}</div>` : ''}
+            </td>
+            <td class="py-3 px-4">
+              <div class="font-semibold text-navy-900 text-xs">${escapeHtml(pac?.nombre)} ${escapeHtml(pac?.apellidos)}</div>
+              <div class="text-[11px] text-slate-400 font-mono">${c.pacienteDni}</div>
+            </td>
+            <td class="py-3 px-4 text-xs text-navy-900">${escapeHtml(srv?.nombre)}</td>
+            <td class="py-3 px-4 text-xs">
+              ${frj ? `<span class="font-semibold">${frj.fecha} ${frj.horaInicio}</span> · ${frj.gabineteId} (${escapeHtml(doc?.nombre)})` : '<span class="text-amber-700">Sin asignar</span>'}
+            </td>
+            <td class="py-3 px-4">${renderEstadoCitaBadge(c.estadoActual)}</td>
+            <td class="py-3 px-4 text-right space-x-1 whitespace-nowrap">
+              ${c.estadoActual === 'PENDIENTE' ? `<button onclick="abrirModalAsignarFranja('${c.codigoCita}', 'CONFIRMAR')" class="px-2.5 py-1 rounded-lg bg-medical-600 text-white text-xs font-semibold">Confirmar</button>` : ''}
+              ${c.estadoActual === 'CONFIRMADA' && frj && inicioFranja(frj) > Date.now() ? `<button onclick="abrirModalAsignarFranja('${c.codigoCita}', 'REPROGRAMAR')" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold">Reprogramar</button>` : ''}
+              ${c.estadoActual === 'CONFIRMADA' ? `
+                <button onclick="cancelarCitaRecepcion('${c.codigoCita}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs font-semibold">Cancelar</button>
+              ` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('frDoctor').innerHTML = state.profesionales.map(p => `<option value="${p.id}">${p.nombre}</option>`).join('');
+      document.getElementById('frGabinete').innerHTML = state.gabinetes.map(g => `<option value="${g.codigoSala}">${g.codigoSala} · ${g.nombre}</option>`).join('');
+
+      document.getElementById('gridGabinetesFranjas').innerHTML = state.gabinetes.map(g => {
+        const franjasGab = state.franjasHorarias.filter(f => f.gabineteId === g.codigoSala);
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <span class="font-bold text-xs text-navy-900">${escapeHtml(g.nombre)}</span>
+              <span class="font-mono text-[11px] text-slate-400">${g.codigoSala}</span>
+            </div>
+            <div class="space-y-2">
+              ${franjasGab.map(f => {
+                const doc = getDoctor(f.profesionalId);
+                return `
+                  <div class="p-2.5 rounded-xl border ${f.estado === 'DISPONIBLE' ? 'bg-teal-50/40 border-teal-200' : 'bg-slate-50 border-slate-200'} text-xs flex items-center justify-between">
+                    <div>
+                      <span class="font-mono font-bold text-navy-900">${f.fecha.slice(8)}/${f.fecha.slice(5, 7)} · ${f.horaInicio}–${f.horaFin}</span>
+                      <p class="text-[11px] text-slate-500">${escapeHtml(doc?.nombre)}</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${f.estado === 'DISPONIBLE' ? 'bg-emerald-100 text-emerald-800' : f.estado === 'INACTIVA' ? 'bg-rose-100 text-rose-800' : 'bg-slate-200 text-slate-700'}">${f.estado}</span>
+                      ${f.estado === 'DISPONIBLE' ? `<button onclick="desactivarFranja('${f.id}')" class="text-[11px] font-semibold text-cerulean-700 hover:underline">Desactivar</button>` : ''}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const qAudit = (document.getElementById('auditFilterInput')?.value || '').trim().toUpperCase();
+      document.getElementById('listaAuditoriaCambios').innerHTML = state.cambiosEstado
+        .filter(ce => !qAudit || ce.codigoCita.toUpperCase().includes(qAudit))
+        .map(ce => `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-0.5">
+            <div class="flex justify-between font-mono text-[11px]">
+              <strong class="text-navy-900">${escapeHtml(ce.codigoCita)}</strong>
+              <span class="text-slate-400">${ce.fechaHoraCambio}</span>
+            </div>
+            <p class="font-semibold text-medical-700">${escapeHtml(ce.estadoAnterior)} → ${escapeHtml(ce.estadoNuevo)}</p>
+            <p class="text-slate-600">${escapeHtml(ce.observacionesRecepcion)}</p>
+          </div>
+        `).join('');
+
+      document.getElementById('listaAuditoriaNotificaciones').innerHTML = state.notificaciones
+        .filter(n => !qAudit || n.codigoCita.toUpperCase().includes(qAudit))
+        .map(n => `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs flex items-center justify-between">
+            <div>
+              <p class="font-bold text-navy-900">${escapeHtml(n.tipo)} · <span class="font-mono">${n.codigoCita}</span></p>
+              <p class="text-slate-500">${escapeHtml(n.medio)} · ${n.fechaHoraEnvio}</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Entregada</span>
+          </div>
+        `).join('');
+    }
+
+    function setFiltroAgenda(est) {
+      state.ui.filtroAgenda = est;
+      document.querySelectorAll('.ag-filter').forEach(b => {
+        b.className = b.dataset.fagenda === est
+          ? 'ag-filter px-3 py-1 rounded-lg text-xs font-semibold bg-navy-900 text-white'
+          : 'ag-filter px-3 py-1 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-700';
+      });
+      renderAllRecepcion();
+    }
+
+    // CU-009: INACTIVA es un estado final
+    function desactivarFranja(id) {
+      const f = getFranja(id);
+      if (!f || f.estado !== 'DISPONIBLE' || bloqueada(id)) return;
+      f.estado = 'INACTIVA';
+      renderAllRecepcion();
+      showToast(`Franja ${f.fecha} ${f.horaInicio} desactivada`);
+    }
+
+    function rechazarSolicitudWebRecepcion(codigoCita) {
+      const cita = state.citas.find(c => c.codigoCita === codigoCita);
+      if (!cita) return;
+      const motivo = (prompt('Motivo del rechazo (obligatorio):', '') || '').trim();
+      if (!motivo) return;
+      const now = nowFormatted();
+      const medio = 'Correo electrónico';
+      cita.estadoActual = 'CANCELADA';
+      getFranja(cita.franjaId).estado = 'DISPONIBLE';
+      state.cambiosEstado.unshift({
+        id: `CEC-${String(state.cambiosEstado.length + 1).padStart(2, '0')}`,
+        codigoCita,
+        fechaHoraCambio: now,
+        estadoAnterior: 'Pendiente',
+        estadoNuevo: 'Cancelada',
+        observacionesRecepcion: `Solicitud rechazada: ${motivo}`
+      });
+      state.notificaciones.unshift({
+        id: `NOT-${String(state.notificaciones.length + 1).padStart(2, '0')}`,
+        codigoCita,
+        tipo: 'Cancelación de cita',
+        medio: 'Correo electrónico',
+        fechaHoraEnvio: now,
+        entregada: true
+      });
+      renderAllRecepcion();
+      renderPacienteMisCitas();
+      showToast(`Solicitud ${codigoCita} rechazada`, '', 'warning');
+    }
+
+    function abrirModalAsignarFranja(codigoCita, operacion) {
+      const cita = state.citas.find(c => c.codigoCita === codigoCita);
+      if (!cita) return;
+      const pac = getPaciente(cita.pacienteDni);
+      const srv = getServicio(cita.servicioCodigo);
+
+      // La franja solicitada aparece primero al confirmar; el resto son las compatibles
+      const actual = getFranja(cita.franjaId);
+      let libresCompatibles = franjasCompatibles(cita.servicioCodigo, 'RECEPCION').filter(f => !bloqueada(f.id));
+      if (operacion === 'CONFIRMAR') libresCompatibles = [actual, ...libresCompatibles];
+
+      if (libresCompatibles.length === 0) {
+        showToast('No hay franjas compatibles', 'Cree una franja en la pestaña Franjas y Gabinetes.', 'warning');
+        return;
+      }
+
+      document.getElementById('modalTargetCodigoCita').value = codigoCita;
+      document.getElementById('modalTargetOperacion').value = operacion;
+      document.getElementById('modalFranjaTitulo').textContent = operacion === 'CONFIRMAR'
+        ? `Confirmar Solicitud ${codigoCita}`
+        : `Reprogramar Cita ${codigoCita}`;
+
+      document.getElementById('modalFranjaResumenCita').innerHTML = `
+        <p><strong>Paciente:</strong> ${escapeHtml(pac?.nombre)} ${escapeHtml(pac?.apellidos)} · <strong>Servicio:</strong> ${escapeHtml(srv?.nombre)}</p>
+      `;
+
+      document.getElementById('modalSelectFranjaLibre').innerHTML = libresCompatibles.map(f => {
+        const doc = getDoctor(f.profesionalId);
+        return `<option value="${f.id}">${operacion === 'CONFIRMAR' && f.id === actual.id ? 'Solicitada: ' : ''}${f.fecha} (${f.horaInicio}–${f.horaFin}) · ${doc?.nombre} · ${f.gabineteId}</option>`;
+      }).join('');
+
+      const modal = document.getElementById('modalAsignarFranja');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function cerrarModalFranja() {
+      const modal = document.getElementById('modalAsignarFranja');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('formConfirmarOReprogramar').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const codigoCita = document.getElementById('modalTargetCodigoCita').value;
+      const operacion = document.getElementById('modalTargetOperacion').value;
+      const franjaId = document.getElementById('modalSelectFranjaLibre').value;
+      const medio = document.getElementById('modalSelectMedioNotif').value;
+      const obs = document.getElementById('modalInputObservaciones').value.trim();
+
+      const cita = state.citas.find(c => c.codigoCita === codigoCita);
+      const nuevaFranja = getFranja(franjaId);
+      if (!cita || !nuevaFranja) return;
+      const now = nowFormatted();
+
+      if (operacion === 'CONFIRMAR') {
+        if (cita.franjaId !== nuevaFranja.id) getFranja(cita.franjaId).estado = 'DISPONIBLE';
+        cita.estadoActual = 'CONFIRMADA';
+        cita.franjaId = nuevaFranja.id;
+        nuevaFranja.estado = 'OCUPADA';
+
+        state.cambiosEstado.unshift({
+          id: `CEC-${String(state.cambiosEstado.length + 1).padStart(2, '0')}`,
+          codigoCita,
+          fechaHoraCambio: now,
+          estadoAnterior: 'Pendiente',
+          estadoNuevo: 'Confirmada',
+          observacionesRecepcion: obs || `Asignada hora ${nuevaFranja.horaInicio} en ${nuevaFranja.gabineteId}.`
+        });
+
+        state.notificaciones.unshift({
+          id: `NOT-${String(state.notificaciones.length + 1).padStart(2, '0')}`,
+          codigoCita,
+          tipo: 'Confirmación de cita',
+          medio,
+          fechaHoraEnvio: now,
+          entregada: true
+        });
+        showToast(`Cita ${codigoCita} confirmada`, `Aviso enviado por ${medio}.`);
+      } else {
+        if (cita.franjaId) {
+          const antFrj = getFranja(cita.franjaId);
+          if (antFrj) antFrj.estado = 'DISPONIBLE';
+        }
+        const nuevoCodigo = `CIT-2026-${String(state.citas.length + 1).padStart(3, '0')}`;
+        cita.estadoActual = 'REPROGRAMADA';
+        cita.citaNueva = nuevoCodigo;
+        nuevaFranja.estado = 'OCUPADA';
+
+        state.citas.unshift({
+          codigoCita: nuevoCodigo,
+          fechaHoraSolicitud: now,
+          motivoBreve: cita.motivoBreve,
+          canalSolicitud: cita.canalSolicitud,
+          estadoActual: 'CONFIRMADA',
+          pacienteDni: cita.pacienteDni,
+          servicioCodigo: cita.servicioCodigo,
+          franjaId: nuevaFranja.id,
+          citaOriginal: cita.codigoCita,
+          citaNueva: null
+        });
+
+        state.cambiosEstado.unshift({
+          id: `CEC-${String(state.cambiosEstado.length + 1).padStart(2, '0')}`,
+          codigoCita,
+          fechaHoraCambio: now,
+          estadoAnterior: 'Confirmada',
+          estadoNuevo: 'Reprogramada',
+          observacionesRecepcion: `${obs || 'Reprogramada'} · Nueva cita: ${nuevoCodigo}`
+        });
+        state.cambiosEstado.unshift({
+          id: `CEC-${String(state.cambiosEstado.length + 1).padStart(2, '0')}`,
+          codigoCita: nuevoCodigo,
+          fechaHoraCambio: now,
+          estadoAnterior: 'Inicio',
+          estadoNuevo: 'Confirmada',
+          observacionesRecepcion: `Procede de la reprogramación de ${codigoCita}.`
+        });
+
+        state.notificaciones.unshift({
+          id: `NOT-${String(state.notificaciones.length + 1).padStart(2, '0')}`,
+          codigoCita: nuevoCodigo,
+          tipo: 'Reprogramación de cita',
+          medio,
+          fechaHoraEnvio: now,
+          entregada: true
+        });
+        showToast(`Reprogramada a ${nuevoCodigo}`);
+      }
+
+      cerrarModalFranja();
+      renderAllRecepcion();
+      renderPacienteMisCitas();
+    });
+
+    function cancelarCitaRecepcion(codigoCita) {
+      const cita = state.citas.find(c => c.codigoCita === codigoCita);
+      if (!cita) return;
+      const motivo = (prompt('Motivo de la cancelación (obligatorio):', '') || '').trim();
+      if (!motivo) return;
+      const medio = confirm('¿Avisar por SMS? Aceptar: SMS. Cancelar: correo electrónico.') ? 'SMS' : 'Correo electrónico';
+      const now = nowFormatted();
+      if (cita.franjaId) {
+        const frj = getFranja(cita.franjaId);
+        if (frj) frj.estado = 'DISPONIBLE';
+      }
+      cita.estadoActual = 'CANCELADA';
+      state.cambiosEstado.unshift({
+        id: `CEC-${String(state.cambiosEstado.length + 1).padStart(2, '0')}`,
+        codigoCita,
+        fechaHoraCambio: now,
+        estadoAnterior: 'Confirmada',
+        estadoNuevo: 'Cancelada',
+        observacionesRecepcion: `Cancelada por recepción: ${motivo}`
+      });
+      state.notificaciones.unshift({
+        id: `NOT-${String(state.notificaciones.length + 1).padStart(2, '0')}`,
+        codigoCita,
+        tipo: 'Cancelación de cita',
+        medio,
+        fechaHoraEnvio: now,
+        entregada: true
+      });
+      renderAllRecepcion();
+      renderPacienteMisCitas();
+      showToast(`Cita ${codigoCita} cancelada`, '', 'warning');
+    }
+
+    function abrirModalNuevaCitaDirecta() {
+      document.getElementById('dirServicio').innerHTML = state.servicios
+        .filter(s => s.estadoPublicacion === 'PUBLICADO')
+        .map(s => `<option value="${s.codigo}">${s.nombre}</option>`).join('');
+      renderFranjasDirecta();
+
+      const modal = document.getElementById('modalNuevaCitaDirecta');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function renderFranjasDirecta() {
+      const libres = franjasCompatibles(document.getElementById('dirServicio').value, 'RECEPCION').filter(f => !bloqueada(f.id));
+      document.getElementById('dirFranjaLibre').innerHTML = libres.length
+        ? libres.map(f => `<option value="${f.id}">${f.fecha} (${f.horaInicio}–${f.horaFin}) · ${getDoctor(f.profesionalId).nombre} · ${f.gabineteId}</option>`).join('')
+        : '<option value="">Sin franjas: cree una en Franjas y Gabinetes</option>';
+    }
+    document.getElementById('dirServicio').addEventListener('change', renderFranjasDirecta);
+    document.getElementById('dirDni').addEventListener('change', function () {
+      const pac = getPaciente(this.value.trim());
+      if (!pac) return;
+      document.getElementById('dirNombre').value = pac.nombre;
+      document.getElementById('dirApellidos').value = pac.apellidos;
+      document.getElementById('dirFechaNac').value = pac.fechaNacimiento;
+      document.getElementById('dirTelefono').value = pac.telefono;
+      showToast('Paciente encontrado', `${pac.nombre} ${pac.apellidos}`);
+    });
+
+    // RQF-004: citas confirmadas cuya franja ha terminado sin asistencia
+    function cerrarJornada() {
+      const now = nowFormatted();
+      const perdidas = state.citas.filter(c => c.estadoActual === 'CONFIRMADA' && new Date(`${getFranja(c.franjaId).fecha}T${getFranja(c.franjaId).horaFin}:00`) < Date.now());
+      perdidas.forEach(c => {
+        c.estadoActual = 'NO_PRESENTADA';
+        state.cambiosEstado.unshift({
+          id: `CEC-${String(state.cambiosEstado.length + 1).padStart(2, '0')}`, codigoCita: c.codigoCita, fechaHoraCambio: now,
+          estadoAnterior: 'Confirmada', estadoNuevo: 'No presentada', observacionesRecepcion: 'Proceso automático de fin de jornada.'
+        });
+      });
+      renderAllRecepcion();
+      showToast('Jornada cerrada', `Citas marcadas como no presentadas: ${perdidas.length}.`);
+    }
+
+    function cerrarModalNuevaCitaDirecta() {
+      const modal = document.getElementById('modalNuevaCitaDirecta');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('formNuevaCitaDirecta').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const canalSolicitud = document.getElementById('dirCanal').value;
+      const dni = document.getElementById('dirDni').value.trim().toUpperCase();
+      const nombre = document.getElementById('dirNombre').value.trim();
+      const apellidos = document.getElementById('dirApellidos').value.trim();
+      const fechaNacimiento = document.getElementById('dirFechaNac').value;
+      const telefono = document.getElementById('dirTelefono').value.trim();
+      const servicioCodigo = document.getElementById('dirServicio').value;
+      const franjaId = document.getElementById('dirFranjaLibre').value;
+      const now = nowFormatted();
+
+      if (!getPaciente(dni)) {
+        state.pacientes.push({ dni, nombre, apellidos, fechaNacimiento, telefono, email: `${nombre.toLowerCase()}@correo.es` });
+      }
+
+      const frj = getFranja(franjaId);
+      if (frj) frj.estado = 'OCUPADA';
+
+      const codigoCita = `CIT-2026-${String(state.citas.length + 1).padStart(3, '0')}`;
+      state.citas.unshift({
+        codigoCita,
+        fechaHoraSolicitud: now,
+        motivoBreve: `Reserva directa (${canalSolicitud}).`,
+        canalSolicitud,
+        estadoActual: 'CONFIRMADA',
+        pacienteDni: dni,
+        servicioCodigo,
+        franjaId,
+        citaOriginal: null,
+        citaNueva: null
+      });
+
+      state.cambiosEstado.unshift({
+        id: `CEC-${String(state.cambiosEstado.length + 1).padStart(2, '0')}`,
+        codigoCita,
+        fechaHoraCambio: now,
+        estadoAnterior: 'Inicio',
+        estadoNuevo: 'Confirmada',
+        observacionesRecepcion: 'Registrada en mostrador/teléfono.'
+      });
+
+      state.notificaciones.unshift({
+        id: `NOT-${String(state.notificaciones.length + 1).padStart(2, '0')}`,
+        codigoCita,
+        tipo: 'Confirmación de cita',
+        medio: 'SMS',
+        fechaHoraEnvio: now,
+        entregada: true
+      });
+
+      cerrarModalNuevaCitaDirecta();
+      this.reset();
+      renderAllRecepcion();
+      renderPacienteMisCitas();
+      showToast(`Cita ${codigoCita} confirmada`);
+    });
+
+    document.getElementById('formCrearFranja').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const fecha = document.getElementById('frFecha').value;
+      const horaInicio = document.getElementById('frInicio').value;
+      const horaFin = document.getElementById('frFin').value;
+      const profesionalId = document.getElementById('frDoctor').value;
+      const gabineteId = document.getElementById('frGabinete').value;
+
+      if (horaFin <= horaInicio) {
+        showToast('Horario inválido', 'La hora de fin debe ser posterior a la de inicio.', 'error');
+        return;
+      }
+
+      const solape = state.franjasHorarias.find(f =>
+        f.estado !== 'INACTIVA' && f.fecha === fecha &&
+        (f.profesionalId === profesionalId || f.gabineteId === gabineteId) &&
+        (horaInicio < f.horaFin && horaFin > f.horaInicio)
+      );
+
+      if (solape) {
+        showToast('Conflicto de horario', `Solapa con la franja ${solape.horaInicio}–${solape.horaFin} en ${solape.gabineteId}.`, 'error');
+        return;
+      }
+
+      state.franjasHorarias.push({
+        id: `FRJ-${String(state.franjasHorarias.length + 1).padStart(2, '0')}`,
+        fecha, horaInicio, horaFin, estado: 'DISPONIBLE', profesionalId, gabineteId
+      });
+      renderAllRecepcion();
+      showToast('Franja horaria añadida');
+    });
+
+    // -------------------------------------------------------------------------
+    // VISTA 3: CONSULTA MÉDICA
+    // -------------------------------------------------------------------------
+    function onDoctorSessionChange() {
+      state.ui.selectedDoctorId = document.getElementById('selectDoctorSesion').value;
+      renderAllDoctor();
+      if (state.ui.selectedCitaDoctor) seleccionarCitaDoctor(state.ui.selectedCitaDoctor);
+    }
+
+    function renderAllDoctor() {
+      const activeDocId = state.ui.selectedDoctorId;
+      const citasDia = state.citas.filter(c =>
+        (c.estadoActual === 'CONFIRMADA' || c.estadoActual === 'ATENDIDA') && c.franjaId
+      );
+
+      document.getElementById('doctorAgendaList').innerHTML = citasDia.map(c => {
+        const pac = getPaciente(c.pacienteDni);
+        const srv = getServicio(c.servicioCodigo);
+        const frj = getFranja(c.franjaId);
+        const titular = getDoctor(frj.profesionalId);
+        const esMia = frj.profesionalId === activeDocId;
+        const isSelected = state.ui.selectedCitaDoctor === c.codigoCita;
+
+        return `
+          <div onclick="seleccionarCitaDoctor('${c.codigoCita}')"
+            class="p-3.5 rounded-xl border cursor-pointer transition space-y-1 ${isSelected ? 'border-medical-600 bg-teal-50/40' : 'border-slate-200 hover:border-slate-300 bg-white'}">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs font-bold text-navy-900">${frj.fecha.slice(8)}/${frj.fecha.slice(5, 7)} ${frj.horaInicio} · ${c.codigoCita}</span>
+              ${renderEstadoCitaBadge(c.estadoActual)}
+            </div>
+            <p class="text-sm font-bold text-navy-900">${escapeHtml(pac?.nombre)} ${escapeHtml(pac?.apellidos)}</p>
+            <p class="text-xs text-slate-500">${escapeHtml(srv?.nombre)} · ${frj.gabineteId}</p>
+            <p class="text-[11px] ${esMia ? 'text-medical-700 font-semibold' : 'text-amber-700'}">Asignado a: ${escapeHtml(titular?.nombre)}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function seleccionarCitaDoctor(codigoCita) {
+      state.ui.selectedCitaDoctor = codigoCita;
+      const cita = state.citas.find(c => c.codigoCita === codigoCita);
+      if (!cita) return;
+
+      const pac = getPaciente(cita.pacienteDni);
+      const fc = state.fichasClinicas[cita.pacienteDni];
+      const frj = getFranja(cita.franjaId);
+      const titular = getDoctor(frj.profesionalId);
+      const esTitular = frj.profesionalId === state.ui.selectedDoctorId;
+
+      const doctorActivo = getDoctor(state.ui.selectedDoctorId);
+      if (fc) state.accesosFicha.unshift({ numHistoria: fc.numHistoria, profesional: doctorActivo.nombre, fechaHora: nowFormatted(), operacion: 'Consulta' });
+      document.getElementById('docFcHistoria').textContent = fc ? fc.numHistoria : 'Sin ficha';
+      document.getElementById('docFcApertura').textContent = fc ? fc.fechaApertura : 'al registrar la primera consulta';
+      document.getElementById('docFcAcceso').textContent = fc ? `Acceso registrado: ${doctorActivo.nombre}, ${state.accesosFicha[0].fechaHora}` : 'El paciente aún no tiene ficha clínica.';
+      document.getElementById('docFcEstadoBadge').innerHTML = renderEstadoCitaBadge(cita.estadoActual);
+      document.getElementById('docFcPacienteNombre').textContent = `${pac.nombre} ${pac.apellidos}`;
+      document.getElementById('docFcPacienteMeta').textContent = `DNI: ${pac.dni} · Nacimiento: ${pac.fechaNacimiento} · Tel: ${pac.telefono}`;
+      document.getElementById('docFcAntecedentesInput').value = fc?.antecedentesOculares || '';
+      document.getElementById('docFcAlergiasInput').value = fc?.alergias || '';
+      document.getElementById('docConsultaCodigoCita').value = cita.codigoCita;
+
+      const histContainer = document.getElementById('docHistorialPrevio');
+      if (!fc || fc.consultas.length === 0) {
+        histContainer.innerHTML = `<p class="text-xs text-slate-400 italic">Primera visita en consulta.</p>`;
+      } else {
+        histContainer.innerHTML = fc.consultas.map(co => `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+            <div class="flex justify-between text-slate-500">
+              <strong class="text-navy-900">${escapeHtml(co.facultativoNombre)}</strong>
+              <span class="font-mono">${co.fechaHoraAtencion}</span>
+            </div>
+            <p class="font-mono text-[11px] text-medical-700 font-semibold">
+              AV OD: ${co.agudezaVisualOD} | AV OI: ${co.agudezaVisualOI} | PIO OD: ${co.pioOD} | PIO OI: ${co.pioOI} mmHg
+            </p>
+            <p class="text-slate-700">${escapeHtml(co.diagnostico)} — <span class="text-slate-500">${escapeHtml(co.tratamientoPrescrito || 'Sin tratamiento')}</span></p>
+          </div>
+        `).join('');
+      }
+
+      const alerta = document.getElementById('alertaBloqueoTitular');
+      const btnGuardar = document.getElementById('btnGuardarConsulta');
+
+      if (!esTitular) {
+        alerta.classList.remove('hidden');
+        document.getElementById('textoBloqueoTitular').textContent =
+          `Esta cita está asignada en agenda a ${titular.nombre}. Solo el facultativo titular puede registrar el alta de la consulta.`;
+        btnGuardar.disabled = true;
+        btnGuardar.className = 'w-full py-2.5 px-4 rounded-xl bg-slate-200 text-slate-500 text-xs font-semibold cursor-not-allowed flex items-center justify-center gap-2';
+      } else {
+        alerta.classList.add('hidden');
+        btnGuardar.disabled = false;
+        btnGuardar.className = 'w-full py-2.5 px-4 rounded-xl bg-medical-600 hover:bg-medical-700 text-white text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2';
+      }
+
+      renderAllDoctor();
+      lucide.createIcons();
+    }
+
+    function guardarCambiosFichaClinica() {
+      const codigoCita = document.getElementById('docConsultaCodigoCita').value;
+      const cita = state.citas.find(c => c.codigoCita === codigoCita);
+      if (!cita) return;
+      const fc = state.fichasClinicas[cita.pacienteDni];
+      if (!fc) {
+        showToast('El paciente aún no tiene ficha', 'Se abrirá al registrar su primera consulta.', 'warning');
+        return;
+      }
+      state.accesosFicha.unshift({ numHistoria: fc.numHistoria, profesional: getDoctor(state.ui.selectedDoctorId).nombre, fechaHora: nowFormatted(), operacion: 'Modificación' });
+      fc.antecedentesOculares = document.getElementById('docFcAntecedentesInput').value.trim();
+      fc.alergias = document.getElementById('docFcAlergiasInput').value.trim();
+      renderPacienteMisCitas();
+      showToast('Ficha clínica actualizada');
+    }
+
+    document.getElementById('formRegistrarConsulta').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const codigoCita = document.getElementById('docConsultaCodigoCita').value;
+      const cita = state.citas.find(c => c.codigoCita === codigoCita);
+      if (!cita) return;
+
+      const doc = getDoctor(state.ui.selectedDoctorId);
+      const now = nowFormatted();
+      // REGN-008 y REGN-010
+      if (cita.estadoActual !== 'CONFIRMADA' || getFranja(cita.franjaId).profesionalId !== doc.id) {
+        showToast('No se puede registrar la consulta', 'La cita debe estar confirmada y ser de su agenda.', 'error');
+        return;
+      }
+      if (!state.fichasClinicas[cita.pacienteDni]) {
+        state.fichasClinicas[cita.pacienteDni] = {
+          numHistoria: `HC-${now.slice(0, 4)}-${String(Object.keys(state.fichasClinicas).length + 401).padStart(4, '0')}`,
+          fechaApertura: now.slice(0, 10),
+          antecedentesOculares: document.getElementById('docFcAntecedentesInput').value.trim(),
+          alergias: document.getElementById('docFcAlergiasInput').value.trim(),
+          consultas: []
+        };
+      }
+      const fc = state.fichasClinicas[cita.pacienteDni];
+
+      fc.consultas.unshift({
+        fechaHoraAtencion: now,
+        agudezaVisualOD: parseFloat(document.getElementById('coAvOd').value),
+        agudezaVisualOI: parseFloat(document.getElementById('coAvOi').value),
+        pioOD: parseFloat(document.getElementById('coPioOd').value),
+        pioOI: parseFloat(document.getElementById('coPioOi').value),
+        diagnostico: document.getElementById('coDiagnostico').value.trim(),
+        tratamientoPrescrito: document.getElementById('coTratamiento').value.trim(),
+        facultativoNombre: doc.nombre
+      });
+
+      cita.estadoActual = 'ATENDIDA';
+      state.cambiosEstado.unshift({
+        id: `CEC-${String(state.cambiosEstado.length + 1).padStart(2, '0')}`,
+        codigoCita,
+        fechaHoraCambio: now,
+        estadoAnterior: 'Confirmada',
+        estadoNuevo: 'Atendida',
+        observacionesRecepcion: `Consulta registrada por ${doc.nombre}.`
+      });
+
+      this.reset();
+      seleccionarCitaDoctor(codigoCita);
+      renderPacienteMisCitas();
+      showToast(`Consulta guardada en ${fc.numHistoria}`);
+    });
+
+    document.getElementById('formPeticionCambioWeb').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const doc = getDoctor(state.ui.selectedDoctorId);
+      state.peticionesCambioWeb.unshift({
+        id: `PCW-${String(state.peticionesCambioWeb.length + 1).padStart(2, '0')}`,
+        fechaSolicitud: nowFormatted(),
+        solicitanteNombre: doc.nombre,
+        tipoContenido: document.getElementById('petTipoContenido').value,
+        descripcionCambio: document.getElementById('petDescripcion').value.trim(),
+        estado: 'PENDIENTE'
+      });
+      this.reset();
+      updateGlobalBadges();
+      showToast('Propuesta enviada a administración');
+    });
+
+    // -------------------------------------------------------------------------
+    // VISTA 4: CONTENIDOS Y VALIDACIÓN CLÍNICA
+    // -------------------------------------------------------------------------
+    function switchAdminTab(tab) {
+      state.ui.adminTab = tab;
+      document.querySelectorAll('.adm-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`atab-${tab}`).classList.remove('hidden');
+
+      document.querySelectorAll('.adm-tab').forEach(btn => {
+        btn.className = btn.dataset.atab === tab
+          ? 'adm-tab px-3.5 py-2 rounded-xl text-xs font-semibold bg-navy-900 text-white flex items-center gap-1.5'
+          : 'adm-tab px-3.5 py-2 rounded-xl text-xs font-medium bg-white text-slate-600 border border-slate-200 flex items-center gap-1.5';
+      });
+      renderAllAdmin();
+      lucide.createIcons();
+    }
+
+    function renderAllAdmin() {
+      updateGlobalBadges();
+      const validadorId = document.getElementById('selectValidadorClinico').value;
+      const puedeValidar = validadorId === 'PROF-01';
+
+      document.getElementById('estadoPermisoValidadorBadge').innerHTML = puedeValidar
+        ? `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">Autorizado para publicar</span>`
+        : `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">Modo edición (requiere firma médica)</span>`;
+
+      const pendientesVal = [
+        ...state.servicios.filter(s => s.estadoPublicacion === 'PENDIENTE_REVISION').map(s => ({
+          tipo: 'Servicio', rawType: 'ServicioOftalmologico', id: s.codigo, titulo: s.nombre, detalle: `${s.descripcionPublica} (${s.tarifaBase} €)`
+        })),
+        ...state.seccionesInformativas.filter(s => s.estadoPublicacion === 'PENDIENTE_REVISION').map(s => ({
+          tipo: 'Guía', rawType: 'SeccionInformativa', id: s.id, titulo: s.titulo, detalle: s.cuerpoTexto
+        })),
+        ...state.faqs.filter(f => f.estadoPublicacion === 'PENDIENTE_REVISION').map(f => ({
+          tipo: 'FAQ', rawType: 'PreguntaFrecuente', id: f.id, titulo: f.pregunta, detalle: f.respuesta
+        }))
+      ];
+
+      const colaContainer = document.getElementById('colaValidacionClinicaList');
+      if (pendientesVal.length === 0) {
+        colaContainer.innerHTML = `<div class="md:col-span-2 p-4 rounded-xl bg-slate-50 text-xs text-slate-500 text-center">No hay contenidos pendientes de validación médica.</div>`;
+      } else {
+        colaContainer.innerHTML = pendientesVal.map(item => `
+          <div class="p-4 rounded-xl border border-purple-200 bg-purple-50/30 flex flex-col justify-between gap-3">
+            <div>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-purple-900">${item.tipo}</span>
+              <h4 class="text-sm font-bold text-navy-900 mt-1">${escapeHtml(item.titulo)}</h4>
+              <p class="text-xs text-slate-600">${escapeHtml(item.detalle)}</p>
+            </div>
+            <div class="flex justify-end gap-2">
+              ${puedeValidar ? `
+                <button onclick="devolverABorrador('${item.rawType}', '${item.id}')" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700">Devolver a borrador</button>
+                <button onclick="validarClinicamenteContenido('${item.rawType}', '${item.id}')" class="px-3.5 py-1.5 rounded-lg bg-medical-600 text-white text-xs font-semibold">Aprobar y Publicar</button>
+              ` : `<span class="text-[11px] text-slate-500 italic">Cambie al perfil Dr. Antonio Díaz para aprobar</span>`}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('adminServiciosList').innerHTML = state.servicios.map(s => `
+        <div class="p-4 flex items-center justify-between gap-3">
+          <div class="space-y-0.5">
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-xs font-bold text-navy-900">${s.codigo}</span>
+              <span class="font-bold text-sm text-navy-900">${escapeHtml(s.nombre)}</span>
+              ${renderEstadoPubBadge(s.estadoPublicacion)}
+            </div>
+            <p class="text-xs text-slate-500">${escapeHtml(s.descripcionPublica)} · <strong>${s.tarifaBase} €</strong></p>
+          </div>
+          ${s.estadoPublicacion === 'BORRADOR' ? `<button onclick="enviarAValidacionClinica('ServicioOftalmologico', '${s.codigo}')" class="ml-auto px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 text-xs font-semibold">Enviar a validación</button>` : ''}
+          <button onclick="cargarServicioEnFormulario('${s.codigo}')" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-navy-900">Editar</button>
+        </div>
+      `).join('');
+
+      document.getElementById('adminSeccionesList').innerHTML = state.seccionesInformativas.map(sec => `
+        <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2 text-xs">
+          <div>
+            <strong class="text-navy-900 block">${escapeHtml(sec.titulo)}</strong>
+            <span class="text-slate-500">${escapeHtml(sec.cuerpoTexto)}</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            ${renderEstadoPubBadge(sec.estadoPublicacion)}
+            ${sec.estadoPublicacion === 'BORRADOR' ? `<button onclick="enviarAValidacionClinica('SeccionInformativa', '${sec.id}')" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 font-semibold">Enviar a validación</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('adminFaqList').innerHTML = state.faqs.map(f => `
+        <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2 text-xs">
+          <div>
+            <strong class="text-navy-900 block">${escapeHtml(f.pregunta)}</strong>
+            <span class="text-slate-500">${escapeHtml(f.respuesta)}</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            ${renderEstadoPubBadge(f.estadoPublicacion)}
+            ${f.estadoPublicacion === 'BORRADOR' ? `<button onclick="enviarAValidacionClinica('PreguntaFrecuente', '${f.id}')" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 font-semibold">Enviar a validación</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('listaPeticionesCambioWeb').innerHTML = state.peticionesCambioWeb.map(p => `
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div>
+            <span class="font-mono font-bold text-navy-900">${p.id}</span> · <span class="text-slate-500">${escapeHtml(p.solicitanteNombre)}</span>
+            <p class="font-semibold text-navy-900 text-sm mt-0.5">${escapeHtml(p.descripcionCambio)}</p>
+            ${p.fechaResolucion ? `<p class="text-slate-500">Resuelta el ${p.fechaResolucion}${p.motivo ? ' · ' + escapeHtml(p.motivo) : ''}</p>` : ''}
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${p.estado === 'PENDIENTE' ? 'bg-amber-100 text-amber-900' : p.estado === 'APLICADA' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${p.estado}</span>
+            ${p.estado === 'PENDIENTE' ? `
+              <button onclick="rechazarPeticionCambioWeb('${p.id}')" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 font-semibold">Rechazar</button>
+              <button onclick="resolverPeticionCambioWeb('${p.id}')" class="px-3 py-1.5 rounded-lg bg-navy-900 text-white font-semibold">Marcar aplicada</button>
+            ` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function validarClinicamenteContenido(tipo, id) {
+      if (tipo === 'ServicioOftalmologico') {
+        const s = state.servicios.find(x => x.codigo === id);
+        if (s) s.estadoPublicacion = 'PUBLICADO';
+      } else if (tipo === 'SeccionInformativa') {
+        const sec = state.seccionesInformativas.find(x => x.id === id);
+        if (sec) sec.estadoPublicacion = 'PUBLICADO';
+      } else if (tipo === 'PreguntaFrecuente') {
+        const f = state.faqs.find(x => x.id === id);
+        if (f) f.estadoPublicacion = 'PUBLICADO';
+      }
+      renderAllAdmin();
+      showToast('Contenido aprobado y publicado en la web');
+    }
+
+    function devolverABorrador(tipo, id) {
+      const motivo = (prompt('Correcciones solicitadas (obligatorio):', '') || '').trim();
+      if (!motivo) return;
+      if (tipo === 'ServicioOftalmologico') {
+        const s = state.servicios.find(x => x.codigo === id);
+        if (s) s.estadoPublicacion = 'BORRADOR';
+      } else if (tipo === 'SeccionInformativa') {
+        const sec = state.seccionesInformativas.find(x => x.id === id);
+        if (sec) sec.estadoPublicacion = 'BORRADOR';
+      } else if (tipo === 'PreguntaFrecuente') {
+        const f = state.faqs.find(x => x.id === id);
+        if (f) f.estadoPublicacion = 'BORRADOR';
+      }
+      renderAllAdmin();
+      showToast('Devuelto a borrador', motivo, 'warning');
+    }
+
+    function cargarServicioEnFormulario(codigo) {
+      const s = getServicio(codigo);
+      if (!s) return;
+      document.getElementById('admSrvEditMode').value = s.codigo;
+      document.getElementById('admSrvCodigo').value = s.codigo;
+      document.getElementById('admSrvCodigo').readOnly = true;
+      document.getElementById('admSrvNombre').value = s.nombre;
+      document.getElementById('admSrvDesc').value = s.descripcionPublica;
+      document.getElementById('admSrvDuracion').value = s.duracionEstimadaMin;
+      document.getElementById('admSrvTarifa').value = s.tarifaBase;
+      document.getElementById('admSrvEquip').checked = s.requiereEquipamientoEspecial;
+    }
+
+    function resetFormServicioAdmin() {
+      document.getElementById('formAdminServicio').reset();
+      document.getElementById('admSrvEditMode').value = 'NEW';
+      document.getElementById('admSrvCodigo').readOnly = false;
+    }
+
+    document.getElementById('formAdminServicio').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const mode = document.getElementById('admSrvEditMode').value;
+      const codigo = document.getElementById('admSrvCodigo').value.trim().toUpperCase();
+      const nombre = document.getElementById('admSrvNombre').value.trim();
+      const descripcionPublica = document.getElementById('admSrvDesc').value.trim();
+      const duracionEstimadaMin = parseInt(document.getElementById('admSrvDuracion').value, 10);
+      const tarifaBase = parseFloat(document.getElementById('admSrvTarifa').value);
+      const requiereEquipamientoEspecial = document.getElementById('admSrvEquip').checked;
+
+      if (mode === 'NEW' && getServicio(codigo)) {
+        showToast('Ese código ya existe', 'Use otro código o edite el servicio.', 'error');
+        return;
+      }
+      if (duracionEstimadaMin <= 0 || tarifaBase < 0) {
+        showToast('Duración o tarifa no válida', '', 'error');
+        return;
+      }
+      if (mode === 'NEW') {
+        state.servicios.push({
+          codigo, nombre, descripcionPublica, duracionEstimadaMin, tarifaBase,
+          requiereEquipamientoEspecial, estadoPublicacion: 'BORRADOR',
+          fotoUrl: 'https://images.unsplash.com/photo-1581595220892-b0739db3ba8c?auto=format&fit=crop&w=900&q=80'
+        });
+      } else {
+        const srv = getServicio(mode);
+        if (srv) Object.assign(srv, { nombre, descripcionPublica, duracionEstimadaMin, tarifaBase, requiereEquipamientoEspecial, estadoPublicacion: 'BORRADOR' });
+      }
+      resetFormServicioAdmin();
+      renderAllAdmin();
+      showToast('Servicio guardado como borrador', 'No se verá en la web hasta que se valide.');
+    });
+
+    document.getElementById('formAdminSeccion').addEventListener('submit', function (e) {
+      e.preventDefault();
+      state.seccionesInformativas.push({
+        id: `SEC-${String(state.seccionesInformativas.length + 1).padStart(2, '0')}`,
+        titulo: document.getElementById('admSecTitulo').value.trim(),
+        slugUrl: document.getElementById('admSecSlug').value.trim(),
+        cuerpoTexto: document.getElementById('admSecCuerpo').value.trim(),
+        estadoPublicacion: 'BORRADOR'
+      });
+      this.reset();
+      renderAllAdmin();
+      showToast('Guía guardada en borrador');
+    });
+
+    document.getElementById('formAdminFaq').addEventListener('submit', function (e) {
+      e.preventDefault();
+      state.faqs.push({
+        id: `FAQ-${String(state.faqs.length + 1).padStart(2, '0')}`,
+        pregunta: document.getElementById('admFaqPregunta').value.trim(),
+        respuesta: document.getElementById('admFaqRespuesta').value.trim(),
+        categoria: document.getElementById('admFaqCat').value,
+        ordenVisualizacion: parseInt(document.getElementById('admFaqOrden').value, 10),
+        estadoPublicacion: 'BORRADOR'
+      });
+      this.reset();
+      renderAllAdmin();
+      showToast('Pregunta guardada en borrador');
+    });
+
+    function enviarAValidacionClinica(tipo, id) {
+      if (tipo === 'ServicioOftalmologico') getServicio(id).estadoPublicacion = 'PENDIENTE_REVISION';
+      else if (tipo === 'SeccionInformativa') {
+        const s = state.seccionesInformativas.find(x => x.id === id);
+        if (s) s.estadoPublicacion = 'PENDIENTE_REVISION';
+      } else {
+        const f = state.faqs.find(x => x.id === id);
+        if (f) f.estadoPublicacion = 'PENDIENTE_REVISION';
+      }
+      renderAllAdmin();
+      showToast('Enviado a validación médica');
+    }
+
+    function resolverPeticionCambioWeb(id) {
+      const pet = state.peticionesCambioWeb.find(p => p.id === id);
+      if (pet) Object.assign(pet, { estado: 'APLICADA', fechaResolucion: nowFormatted() });
+      renderAllAdmin();
+      showToast('Petición marcada como aplicada');
+    }
+
+    function rechazarPeticionCambioWeb(id) {
+      const motivo = (prompt('Motivo del rechazo (obligatorio):', '') || '').trim();
+      if (!motivo) return;
+      const pet = state.peticionesCambioWeb.find(p => p.id === id);
+      if (pet) Object.assign(pet, { estado: 'RECHAZADA', motivo, fechaResolucion: nowFormatted() });
+      renderAllAdmin();
+      showToast('Petición rechazada', '', 'warning');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('frFecha').value = dia(2);
+      updateGlobalBadges();
+      renderAllPaciente();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+@startuml
+!include estilo.iuml
+actor "Profesional\nsanitario" as S
+actor "Administrador\nde contenidos" as A
+actor "Responsable\nclínico" as V
+participant ":IntranetClinica" as UI
+participant ":ControladorContenidos" as K
+database ":RepositorioDatos" as R
+== CU-015 Solicitar cambio de contenido web ==
+S -> UI : tipo, contenido afectado y descripción
+UI -> K : solicitarCambio(tipoContenido, contenido, descripcion)
+K -> R : guardar PeticionCambioWeb PENDIENTE
+== CU-016 Tramitar petición de cambio web ==
+A -> UI : abre la bandeja y elige una petición
+UI -> K : consultarPeticionesPendientes()
+K --> UI : peticiones
+alt la petición procede
+  A -> UI : crea o edita el contenido (CU-017 / CU-018)
+  UI -> K : guardarServicio(datos) o redactarContenido(datos)
+  K -> R : ContenidoPublico BORRADOR
+  UI -> K : enviarAValidacion(contenido)
+  K -> R : ContenidoPublico PENDIENTE_REVISION
+  UI -> K : aplicarCambio(peticion)
+  K -> R : PeticionCambioWeb APLICADA y fechaResolucion
+else duplicada o incompleta
+  UI -> K : rechazarCambio(peticion, motivo)
+  K -> R : PeticionCambioWeb RECHAZADA y fechaResolucion
+end
+== CU-019 Validar y publicar contenido ==
+V -> UI : accede a «Validación clínica»
+UI -> K : consultarContenidosPendientes()
+K --> UI : contenidos PENDIENTE_REVISION
+alt aprobar
+  V -> UI : «Aprobar y publicar»
+  UI -> K : validarContenido(contenido)
+  K -> K : esResponsableClinico = verdadero [REGN-007]
+  K -> R : ContenidoPublico PUBLICADO, validador\ny fechaPublicacion
+else devolver
+  V -> UI : escribe el motivo
+  UI -> K : devolverABorrador(contenido, motivo)
+  K -> R : ContenidoPublico BORRADOR
+end
+K --> UI : contenido actualizado
+@enduml

@@ -1,0 +1,38 @@
+@startuml
+!include estilo.iuml
+actor "Recepcionista" as A
+participant ":IntranetClinica" as UI
+participant ":ControladorCitasYAgenda" as C
+database ":RepositorioDatos" as R
+A -> UI : accede al gestor de franjas y gabinetes
+UI -> C : consultarFranjas(desde, hasta)
+C -> R : franjas con profesional, gabinete y estado
+R --> C : franjas
+C --> UI : franjas
+alt crear una franja
+  A -> UI : fecha, horas, profesional y gabinete
+  UI -> C : crearFranja(fecha, horaInicio, horaFin, numColegiado, codigoSala)
+  activate C
+  C -> R : franjas activas ese día del profesional o gabinete
+  R --> C : franjas
+  alt horaFin > horaInicio y sin solapes [REGN-001]
+    C -> R : guardar FranjaHoraria DISPONIBLE
+    C --> UI : franja
+  else conflicto
+    C --> UI : error con la franja que choca
+    deactivate C
+  end
+else retirar una franja
+  A -> UI : selecciona la franja y elige «Desactivar»
+  UI -> C : desactivarFranja(franja)
+  activate C
+  alt franja DISPONIBLE
+    C -> R : FranjaHoraria INACTIVA
+    C --> UI : franja
+  else franja OCUPADA
+    C --> UI : antes hay que reprogramar o cancelar la cita
+    deactivate C
+  end
+end
+UI --> A : agenda actualizada o aviso
+@enduml

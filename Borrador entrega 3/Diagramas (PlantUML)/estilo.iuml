@@ -1,0 +1,28 @@
+skinparam dpi 170
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam defaultFontSize 12
+skinparam ArrowColor #24476B
+skinparam ArrowFontSize 11
+skinparam sequence {
+  LifeLineBorderColor #8AA4BF
+  LifeLineBackgroundColor #E1EAF4
+  ParticipantBorderColor #24476B
+  ParticipantBackgroundColor #E1EAF4
+  ActorBorderColor #24476B
+  ActorBackgroundColor #E1EAF4
+  DatabaseBorderColor #24476B
+  DatabaseBackgroundColor #E1EAF4
+  GroupBorderColor #5F7F9F
+  GroupBackgroundColor #D3DFEC
+  GroupBodyBackgroundColor transparent
+  MessageAlign left
+}
+skinparam ParticipantPadding 12
+skinparam NoteBackgroundColor #FFF8DC
+skinparam NoteBorderColor #C9A94F
+skinparam ReferenceBorderColor #24476B
+skinparam ReferenceHeaderBackgroundColor #D3DFEC
+skinparam ReferenceBackgroundColor #F5F8FB
+hide footbox
+autonumber

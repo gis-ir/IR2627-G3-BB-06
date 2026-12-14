@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<object id="T3c8oMT9mhdB" classes="section" acceptedChildren=":Proteus-any" acceptedParents=":Proteus-document section">
+  <properties>
+    <stringProperty name=":Proteus-name" category="general"><![CDATA[IClinica: pacientes e historia clínica]]></stringProperty>
+    <markdownProperty name="comments" category="general"><![CDATA[]]></markdownProperty>
+  </properties>
+  <children>
+    <child id="4PxadhjrMbpA"/>
+    <child id="pNosNjdKVmwV"/>
+    <child id="faNDBK9XgTFo"/>
+    <child id="iTpnFS797Gwc"/>
+    <child id="Jet5thbp9NGr"/>
+    <child id="KZQxiFbtsbkK"/>
+    <child id="GiHViTqRkD5h"/>
+  </children>
+</object>

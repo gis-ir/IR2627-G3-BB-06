@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<object id="oqsSBvmPN5s8" classes="model-element system-operation" acceptedChildren="parameter" acceptedParents=":Proteus-any">
+  <properties>
+    <codeProperty name=":Proteus-code" category="general" inmutable="true">
+      <prefix><![CDATA[SYSOP-]]></prefix>
+      <number>002</number>
+      <suffix><![CDATA[]]></suffix>
+    </codeProperty>
+    <stringProperty name=":Proteus-name" category="general"><![CDATA[bloquearFranja]]></stringProperty>
+    <dateProperty name=":Proteus-date" category="general">2026-12-14</dateProperty>
+    <stringProperty name="version" category="general"><![CDATA[1.0]]></stringProperty>
+    <traceProperty name="authors" category="general" acceptedTargets="stakeholder" traceType=":Proteus-author"/>
+    <traceProperty name="sources" category="general" acceptedTargets="stakeholder" traceType=":Proteus-information-source"/>
+    <markdownProperty name="result-type" category="detail" tooltip="archetype.tooltip.result-type"><![CDATA[Texto]]></markdownProperty>
+    <markdownProperty name="description" category="detail"><![CDATA[Reserva provisionalmente una franja mientras el paciente completa sus datos.]]></markdownProperty>
+    <markdownProperty name="precondition" category="pre-post"><![CDATA[La franja está DISPONIBLE y no tiene un bloqueo vigente.]]></markdownProperty>
+    <markdownProperty name="postcondition" category="pre-post"><![CDATA[Devuelve el código del bloqueo, válido durante 5 minutos. La franja sigue DISPONIBLE, pero no se ofrece a otros usuarios hasta que el bloqueo se use, se anule o caduque.]]></markdownProperty>
+    <traceProperty name="dependencies" category="dependencies" acceptedTargets="traceable-object business-requirement software-requirement model-element" traceType=":Proteus-dependency">
+      <trace target="Z2t9hoxaGFVz" traceType=":Proteus-dependency"/>
+      <trace target="8PS5BpenFmrS" traceType=":Proteus-dependency"/>
+      <trace target="bwXDXEeQNkay" traceType=":Proteus-dependency"/>
+      <trace target="UsAsrxJgop5h" traceType=":Proteus-dependency"/>
+    </traceProperty>
+    <markdownProperty name="comments" category="comments"><![CDATA[]]></markdownProperty>
+  </properties>
+  <children>
+    <child id="oPcoHiQWvKkp"/>
+  </children>
+</object>

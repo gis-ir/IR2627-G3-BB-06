@@ -1,0 +1,39 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<object id="7F5kJ4mUuJMb" classes="model-element system-operation" acceptedChildren="parameter" acceptedParents=":Proteus-any">
+  <properties>
+    <codeProperty name=":Proteus-code" category="general" inmutable="true">
+      <prefix><![CDATA[SYSOP-]]></prefix>
+      <number>009</number>
+      <suffix><![CDATA[]]></suffix>
+    </codeProperty>
+    <stringProperty name=":Proteus-name" category="general"><![CDATA[reprogramarCita]]></stringProperty>
+    <dateProperty name=":Proteus-date" category="general">2026-12-14</dateProperty>
+    <stringProperty name="version" category="general"><![CDATA[1.0]]></stringProperty>
+    <traceProperty name="authors" category="general" acceptedTargets="stakeholder" traceType=":Proteus-author"/>
+    <traceProperty name="sources" category="general" acceptedTargets="stakeholder" traceType=":Proteus-information-source"/>
+    <markdownProperty name="result-type" category="detail" tooltip="archetype.tooltip.result-type"><![CDATA[Cita]]></markdownProperty>
+    <markdownProperty name="description" category="detail"><![CDATA[Cambia la fecha, la hora o el profesional de una cita confirmada y devuelve la cita nueva.]]></markdownProperty>
+    <markdownProperty name="precondition" category="pre-post"><![CDATA[El usuario ha iniciado sesión como recepcionista. La cita está CONFIRMADA, su franja no ha comenzado y la nueva franja está DISPONIBLE y es compatible con el servicio.]]></markdownProperty>
+    <markdownProperty name="postcondition" category="pre-post"><![CDATA[Existe una cita nueva CONFIRMADA con el mismo paciente, servicio y canal, enlazada con la original mediante `reprogramaA`. La cita original está REPROGRAMADA y su franja DISPONIBLE; la nueva franja está OCUPADA. Los cambios de ambas citas están registrados y el paciente ha sido notificado.]]></markdownProperty>
+    <traceProperty name="dependencies" category="dependencies" acceptedTargets="traceable-object business-requirement software-requirement model-element" traceType=":Proteus-dependency">
+      <trace target="f2pSUZmgHxkb" traceType=":Proteus-dependency"/>
+      <trace target="xEVCPA4xA5Wz" traceType=":Proteus-dependency"/>
+      <trace target="bwXDXEeQNkay" traceType=":Proteus-dependency"/>
+      <trace target="Jv4HKpnVeu2U" traceType=":Proteus-dependency"/>
+      <trace target="4DQUjESdzRqM" traceType=":Proteus-dependency"/>
+      <trace target="5mFqwrHbqpnd" traceType=":Proteus-dependency"/>
+      <trace target="moQwYnDfokC2" traceType=":Proteus-dependency"/>
+      <trace target="UsAsrxJgop5h" traceType=":Proteus-dependency"/>
+      <trace target="ozdSMoQXtQhu" traceType=":Proteus-dependency"/>
+      <trace target="qdTAcwTG5F8F" traceType=":Proteus-dependency"/>
+      <trace target="5BYBNpFLRcrc" traceType=":Proteus-dependency"/>
+    </traceProperty>
+    <markdownProperty name="comments" category="comments"><![CDATA[]]></markdownProperty>
+  </properties>
+  <children>
+    <child id="BAgs36LiYNQR"/>
+    <child id="MsceiK45eqh8"/>
+    <child id="4HHAN7cRd5VC"/>
+    <child id="osVXcrbHNJHe"/>
+  </children>
+</object>

@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<object id="KGMEb25PfCRs" classes="parameter" acceptedChildren=":Proteus-none" acceptedParents="system-operation">
+  <properties>
+    <stringProperty name=":Proteus-name" category="general"><![CDATA[desde]]></stringProperty>
+    <stringProperty name="type" category="general"><![CDATA[Fecha]]></stringProperty>
+    <markdownProperty name="description" category="detail"><![CDATA[primer día de la búsqueda]]></markdownProperty>
+    <markdownProperty name="comments" category="comments"><![CDATA[]]></markdownProperty>
+  </properties>
+  <children/>
+</object>

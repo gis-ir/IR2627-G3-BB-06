@@ -1,0 +1,36 @@
+@startuml
+!include estilo.iuml
+actor "Recepcionista" as A
+participant ":IntranetClinica" as UI
+participant ":ControladorClinico" as K
+participant ":ControladorCitasYAgenda" as C
+database ":RepositorioDatos" as R
+participant ":ServicioNotificaciones\nYSeguridad" as N
+A -> UI : «Nueva cita telefónica / presencial»
+A -> UI : elige canal e introduce DNI
+UI -> K : buscarPacientePorDni(dni)
+K -> R : buscar paciente
+R --> K : paciente o vacío
+K --> UI : paciente o vacío
+UI --> A : rellena los datos si ya existe
+A -> UI : completa datos, marca RGPD y elige servicio [REGN-009]
+UI -> C : consultarFranjasDisponibles(servicio, desde, hasta, canal)
+C --> UI : franjas compatibles
+A -> UI : elige franja y guarda
+UI -> C : registrarCitaDirecta(canal, datosPaciente, RGPD, servicio, franja)
+activate C
+C -> C : comprueba franja DISPONIBLE y compatible\n[REGN-002, REGN-006]
+alt franja válida
+  C -> K : registrarOActualizarPaciente(datosPaciente, RGPD)
+  K --> C : paciente
+  C -> R : Cita CONFIRMADA y franja OCUPADA
+  C -> R : CambioEstadoCita(– → CONFIRMADA) [REGN-011]
+  C -> N : enviarNotificacion(cita, CONFIRMACION, SMS)
+  C --> UI : cita
+  UI --> A : muestra el código de la cita
+else franja no disponible o incompatible
+  C --> UI : error
+  deactivate C
+  UI --> A : lo indica y vuelve a ofrecer franjas
+end
+@enduml
