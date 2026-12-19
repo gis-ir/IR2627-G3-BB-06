@@ -4,5 +4,10 @@
     <stringProperty name=":Proteus-name" category="general"><![CDATA[Diagramas de la interfaz de servicios del sistema]]></stringProperty>
     <markdownProperty name="comments" category="general"><![CDATA[]]></markdownProperty>
   </properties>
-  <children/>
+  <children>
+    <child id="gW6TcRBwXC7X"/>
+    <child id="EKh7nEcsXbeH"/>
+    <child id="isQKrFhxjByR"/>
+    <child id="FcEVseZhZC2u"/>
+  </children>
 </object>
