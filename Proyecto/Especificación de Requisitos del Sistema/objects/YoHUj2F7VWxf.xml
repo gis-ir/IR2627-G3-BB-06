@@ -1,0 +1,67 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<object id="YoHUj2F7VWxf" classes="traceable-object paragraph" acceptedChildren=":Proteus-none" acceptedParents=":Proteus-document section" selectedCategory="detail">
+  <properties>
+    <stringProperty name=":Proteus-name" category="general"><![CDATA[Párrafo]]></stringProperty>
+    <dateProperty name=":Proteus-date" category="general">2026-12-19</dateProperty>
+    <stringProperty name="version" category="general"><![CDATA[1.0]]></stringProperty>
+    <traceProperty name="authors" category="general" acceptedTargets="stakeholder" traceType=":Proteus-author">
+      <trace target="2S4YtgY2VH2p" traceType=":Proteus-author"/>
+    </traceProperty>
+    <traceProperty name="sources" category="general" acceptedTargets="stakeholder" traceType=":Proteus-information-source"/>
+    <markdownProperty name="text" category="detail"><![CDATA[
+
+La Capa de Lógica de Negocio expone cuatro fachadas que encapsulan reglas de negocio, controles de acceso y trazabilidad:
+
+### `ICitasYAgenda` · `ControladorCitasYAgenda`
+
+*Alcance:* `CU-001`–`CU-007`, `CU-009`–`CU-011` · `RQF-001`–`RQF-004` · `REGN-001`–`REGN-006`, `REGN-009`–`REGN-012`
+
+| Operación y firma | Especificación y trazabilidad |
+| :--- | :--- |
+| `consultarDisponibilidad(servicioId, profesionalId?, fechaDesde, fechaHasta)` | Franjas `DISPONIBLE` respetando antelación 2 h–90 días (`REGN-003`) y coherencia/duración (`REGN-006`). |
+| `bloquearYProponerAlternativas(franjaId, servicioId)` | Bloqueo temporal de 5 min (`RQF-002`) o top-3 alternativas próximas (`RQF-001`). |
+| `solicitarCitaWeb(datosPaciente, consentimientoRGPD, servicioId, franjaId, motivo?)` | Alta paciente/RGPD (`REGN-009`), límite activo (`REGN-004`), cita `PENDIENTE`, historial (`REGN-011`–`012`) y acuse (`CU-008`). |
+| `registrarCitaDirecta(canal, datosPaciente, servicioId, franjaId, recepcionistaId, observaciones?)` | Alta directa `CONFIRMADA` para `TELEFONICO` o `PRESENCIAL` ocupando la franja. |
+| `confirmarSolicitudWeb(citaId, franjaId?, medioNotif, recepcionistaId, observaciones?)` | Valida compatibilidad, pasa a `CONFIRMADA`, audita y notifica (`CU-008`). |
+| `reprogramarCita(citaId, nuevaFranjaId, motivo, medioNotif, recepcionistaId)` | Enlaza `reprogramaA`, marca original `REPROGRAMADA`, libera/ocupa franja y notifica. |
+| `cancelarCita(citaId, origen, motivo?, medioNotif?, usuarioId?)` | Aplica 24 h en web (`REGN-005`), libera franja (`RQF-003`), audita y avisa. |
+| `gestionarFranja(accion, datosFranja)` | Alta/baja de franjas sin solapes (`REGN-001`) ni conflictos de exclusividad (`REGN-002`). |
+| `consultarAgendaGeneral(filtros)` / `consultarAuditoriaCitas(codigoCita?)` | Lectura de estados, `CambioEstadoCita` y entregas `Notificacion` (inmutables). |
+
+### `IClinico` · `ControladorClinico`
+
+*Alcance:* `CU-012`–`CU-015` · `RQI-015` · `REGN-008`, `REGN-014`
+
+| Operación y firma | Especificación y trazabilidad |
+| :--- | :--- |
+| `consultarAgendaClinicaDia(profesionalId, fecha)` | Citas `CONFIRMADA` y `ATENDIDA` asignadas al facultativo. |
+| `consultarYActualizarFicha(pacienteId, profesionalId, antecedentes?, alergias?)` | Valida perfil (`REGN-014`), audita acceso (`RQI-015`) y actualiza antecedentes/alergias. |
+| `registrarConsultaOftalmologica(citaId, profesionalId, exploracion)` | Verifica `CONFIRMADA` y titularidad (`REGN-008`), crea `FichaClinica` si falta, guarda AV/PIO/diagnóstico/tratamiento y pasa a `ATENDIDA`. |
+| `solicitarCambioWeb(profesionalId, tipoContenido, contenidoId?, descripcion)` | Crea `PeticionCambioWeb` en estado `PENDIENTE`. |
+
+### `IContenidos` · `ControladorContenidos`
+
+*Alcance:* `CU-016`–`CU-023` · `REGN-007`, `REGN-013`
+
+| Operación y firma | Especificación y trazabilidad |
+| :--- | :--- |
+| `obtenerCatalogoPublicado()` / `obtenerCuadroMedicoEInstalaciones()` / `obtenerFAQYGuias(categoria?, texto?)` | Devuelve solo elementos en `PUBLICADO` (`REGN-007`). |
+| `consultarAsistenteFAQ(preguntaAnonimizada)` | Responde sobre FAQ publicada sin diagnóstico ni consejo médico (`REGN-013`). |
+| `gestionarServicio(datos, adminId)` / `gestionarGuiaOFAQ(datos, adminId)` / `enviarAValidacion(contenidoId)` | Gestiona borradores y envíos a `PENDIENTE_REVISION` (devuelve a `BORRADOR` si se edita algo publicado). |
+| `tramitarPeticionCambio(peticionId, decision, adminId, motivoRechazo?)` | Resuelve como `APLICADA` o `RECHAZADA` con fecha. |
+| `validarYPublicarContenido(contenidoId, aprobar, responsableClinicoId, motivo?)` | Exige `esResponsableClinico = true` (`REGN-007`) para pasar a `PUBLICADO` o vuelve a `BORRADOR`. |
+
+### `INotificacionesYSeguridad` · `ServicioNotificacionesYSeguridad`
+
+*Alcance:* `CU-008` · `RQF-005`, `RQNF-016`, `RQNF-017`
+
+| Operación y firma | Especificación y trazabilidad |
+| :--- | :--- |
+| `verificarSesionY2FA(token, rolRequerido)` | Valida identidad, 2FA y RBAC (`Recepcionista`, `ProfesionalSanitario`, `AdministradorContenidos`). |
+| `enviarNotificacionCita(citaId, tipo, medio)` | Compone acuse/confirmación/reprogramación/cancelación, invoca pasarela y persiste `Notificacion`. |
+| `programarRecordatorios24h()` | Envío automático de recordatorios 24 h antes de citas `CONFIRMADA`. |]]></markdownProperty>
+    <traceProperty name="dependencies" category="dependencies" acceptedTargets="traceable-object" traceType=":Proteus-dependency"/>
+    <markdownProperty name="comments" category="comments"><![CDATA[]]></markdownProperty>
+  </properties>
+  <children/>
+</object>
