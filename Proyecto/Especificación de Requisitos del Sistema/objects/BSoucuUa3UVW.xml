@@ -13,7 +13,7 @@
       <trace target="88k7bnGertNp" traceType=":Proteus-author"/>
     </traceProperty>
     <traceProperty name="sources" category="general" acceptedTargets="stakeholder" traceType=":Proteus-information-source"/>
-    <markdownProperty name="description" category="detail"><![CDATA[Matriz de trazabilidad entre Casos de Uso y Objetivos de Negocio
+    <markdownProperty name="description" category="detail"><![CDATA[Casos de Uso y Objetivos de Negocio
 ]]></markdownProperty>
     <classListProperty name="row-classes" category="detail">
       <class>use-case</class>
