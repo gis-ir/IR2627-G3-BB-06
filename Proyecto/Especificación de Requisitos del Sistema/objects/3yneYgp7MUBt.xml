@@ -10,7 +10,7 @@
     <traceProperty name="sources" category="general" acceptedTargets="stakeholder" traceType=":Proteus-information-source"/>
     <fileProperty name="file" category="detail" tooltip="file-info"><![CDATA[Captura de pantalla 2026-11-22 140004.png]]></fileProperty>
     <urlProperty name="url" category="detail"><![CDATA["C:\Users\romer\IR2627-G3-BB-06-1\Proyecto\Especificación de Requisitos del Sistema\assets\DiagramaClases.png"]]></urlProperty>
-    <integerProperty name="width" category="detail" tooltip="width-info">125</integerProperty>
+    <integerProperty name="width" category="detail" tooltip="width-info">100</integerProperty>
     <markdownProperty name="description" category="detail"><![CDATA[Diagrama de clases del dominio del sistema de gestión clínica]]></markdownProperty>
     <traceProperty name="dependencies" category="dependencies" acceptedTargets="traceable-object" traceType=":Proteus-dependency"/>
     <markdownProperty name="comments" category="comments"><![CDATA[]]></markdownProperty>
