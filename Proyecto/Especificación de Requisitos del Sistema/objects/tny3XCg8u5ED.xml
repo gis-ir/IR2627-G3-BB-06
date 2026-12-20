@@ -38,7 +38,6 @@
     <enumProperty name="stability" category="priority" tooltip="stability" choices="tbd low medium high">medium</enumProperty>
     <traceProperty name="dependencies" category="dependencies" acceptedTargets="traceable-object business-requirement software-requirement" traceType=":Proteus-dependency">
       <trace target="bwXDXEeQNkay" traceType=":Proteus-dependency"/>
-      <trace target="A4kG3wqqCpzf" traceType=":Proteus-dependency"/>
       <trace target="Jv4HKpnVeu2U" traceType=":Proteus-dependency"/>
       <trace target="4DQUjESdzRqM" traceType=":Proteus-dependency"/>
       <trace target="5mFqwrHbqpnd" traceType=":Proteus-dependency"/>
