@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<object id="B46EMAkF6pfW" classes="traceable-object paragraph" acceptedChildren=":Proteus-none" acceptedParents=":Proteus-document section" selectedCategory="detail">
+  <properties>
+    <stringProperty name=":Proteus-name" category="general"><![CDATA[Descripcion CU-02]]></stringProperty>
+    <dateProperty name=":Proteus-date" category="general">2026-12-20</dateProperty>
+    <stringProperty name="version" category="general"><![CDATA[1.0]]></stringProperty>
+    <traceProperty name="authors" category="general" acceptedTargets="stakeholder" traceType=":Proteus-author"/>
+    <traceProperty name="sources" category="general" acceptedTargets="stakeholder" traceType=":Proteus-information-source"/>
+    <markdownProperty name="text" category="detail"><![CDATA[### CU-02: Confirmar solicitud de cita web 
+
+Este diagrama modela la supervisión y tramitación por parte del Recepcionista de las citas WEB pendientes, coordinando la asignación de franja horaria y gabinete conforme a las reglas **[BR-02]**, **[BR-04]** y **[BR-06]**:
+
+- **Consulta de bandeja (PENDIENTE):** El recepcionista consulta las solicitudes web pendientes y el sistema recupera todas las citas de canal WEB en estado PENDIENTE para que seleccione una.
+
+- **Tramitar confirmación ([BR-02], [BR-04] y [BR-06]):** El sistema obtiene las franjas libres compatibles de los profesionales habilitados y con gabinete equipado si el servicio lo requiere ([BR-06]); si no existen huecos ofrece CU-09 y, ante conflicto horario, recarga las franjas. Al confirmar con la franja, medio y observaciones elegidos, la cita pasa a CONFIRMADA, se envía opcionalmente (opt) el aviso por EMAIL o SMS y queda registrada la notificación.
+
+- **Rechazar solicitud (CANCELADA):** Si el recepcionista rechaza la petición indicando motivo y medio de aviso, la Interfaz de Servicios cancela la solicitud (CANCELADA), emite opcionalmente (opt) la notificación de cancelación por EMAIL o SMS y confirma el rechazo en pantalla.]]></markdownProperty>
+    <traceProperty name="dependencies" category="dependencies" acceptedTargets="traceable-object" traceType=":Proteus-dependency"/>
+    <markdownProperty name="comments" category="comments"><![CDATA[]]></markdownProperty>
+  </properties>
+  <children/>
+</object>
